@@ -129,7 +129,7 @@
           const j = await api('/search?type=track&limit=10&q=' + encodeURIComponent($('spq').value));
           const items = (j && j.tracks && j.tracks.items) || [];
           $('spres').innerHTML = items.length ? items.map((t, i) => `<div class="tr"><img alt="" src="${esc((t.album.images.at(-1) || {}).url || '')}"><div><b>${esc(t.name)}</b><span>${esc(t.artists.map(a => a.name).join(', '))} · ${Math.floor(t.duration_ms / 60000)}:${String(Math.floor(t.duration_ms / 1000) % 60).padStart(2, '0')}</span></div><button data-i="${i}">Välj</button></div>`).join('') : '<p>Inga träffar. Pröva ett annat sökord.</p>';
-          $('spres').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const t = items[+b.dataset.i]; setCfg(pc, { uri: t.uri, name: t.name, artist: t.artists.map(a => a.name).join(', '), start: null, bpm: +$('tempo').value }); render(pc); };
+          $('spres').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const t = items[+b.dataset.i]; setCfg(pc, { uri: t.uri, name: t.name, artist: t.artists.map(a => a.name).join(', '), start: null, bpm: S.T[pc] || 100 }); render(pc); };
         } catch (e) { $('spres').innerHTML = `<p class="err">${esc(fail(e))}</p>`; }
       };
       $('spgo').onclick = run; run();

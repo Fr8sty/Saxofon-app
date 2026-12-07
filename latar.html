@@ -50,6 +50,10 @@ html{scroll-padding-top:56px}
 .spot:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .sub{color:var(--mute);font-size:15px;margin-top:4px}
 .alt2{background:var(--tint)}
+.tempo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.tempo input{width:130px;accent-color:var(--ink)}
+.tempo output{min-width:4.6em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tempo .rst{min-height:44px;min-width:44px;padding:0;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .ex{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 .exh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
 h3{font-size:19px;font-weight:800;margin:0}
@@ -72,7 +76,6 @@ svg text{font-family:Archivo,sans-serif}
 button.live{background:var(--hot)!important;border-color:var(--hot)!important;color:#fff!important}
 @media(prefers-reduced-motion:no-preference){.pulse{animation:pl .35s ease-out}@keyframes pl{from{transform:translate(-50%,-50%) scale(1.25)}to{transform:translate(-50%,-50%) scale(1)}}}
 .back{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px;color:#17140e;font-weight:600;text-decoration:none}.back:hover{text-decoration:underline}
-.tempo{display:flex;align-items:center;gap:8px;font-weight:600}.tempo input{width:150px;accent-color:#17140e}.tb{min-width:44px;padding:0;font-size:22px;line-height:1}.tempo output{min-width:4.5em;font-variant-numeric:tabular-nums}
 .lvl{font-size:13px;font-weight:700;vertical-align:middle;background:var(--hot);color:#fff;border-radius:99px;padding:3px 9px;margin-left:6px;letter-spacing:0}
 .donec{display:inline-flex;gap:6px;align-items:center;font-weight:600;min-height:44px}
 .donec input{width:22px;height:22px;accent-color:var(--ink)}
@@ -85,17 +88,16 @@ button.spot{background:#1db954;border-color:#1db954;color:#0b0b0b}
 <header class="band top"><div class="in">
 <a class="back" href="./">← Meny</a>
 <h1>Låtar för saxofon</h1>
-<p>Tre lätta, fria melodier med notnamn och greppet under varje not. Börja med uppvärmningen, den tar ungefär fem minuter. Spotify-knappen öppnar låten i Spotify, och den här sidan ligger kvar där du var.</p>
+<p>Sju fria melodier, från lätt till svårare, med notnamn och greppet under varje not. Varje låt har sitt eget tempo inställt, och du kan dra ner det medan du övar. Börja med uppvärmningen, den tar ungefär fem minuter. Med Spotify-knappen kan du spela till inspelningen medan noterna följer med.</p>
 <div class="ctl">
 <button id="stop" class="sec">■ Stopp</button>
-<div class="tempo"><span>Tempo</span><button type="button" class="sec tb" id="tdn" aria-label="Långsammare">−</button><input type="range" id="tempo" min="40" max="200" step="5" value="80" aria-label="Tempo i slag per minut"><button type="button" class="sec tb" id="tup" aria-label="Snabbare">+</button><output id="tval">80</output></div>
 <label>Klang som <select id="inst"><option value="-9">altsax</option><option value="-14">tenorsax</option><option value="-2">sopransax</option><option value="-21">barytonsax</option></select></label>
 <label><input type="checkbox" id="names" checked> Notnamn</label>
 <label><input type="checkbox" id="follow" checked> Följ med (autoscroll)</label>
 <label><input type="checkbox" id="loop"> Upprepa</label>
 </div>
 </div></header>
-<nav class="jump" aria-label="Hoppa till"><a href="#warm">Uppvärmning</a><a href="#ode">Ode till glädjen</a><a href="#blinka">Blinka lilla stjärna</a><a href="#bjaller">Bjällerklang</a><a href="#grace">Amazing Grace</a><a href="#saints">When the Saints</a></nav>
+<nav class="jump" aria-label="Hoppa till"><a href="#warm">Uppvärmning</a><a href="#ode">Ode till glädjen</a><a href="#blinka">Blinka lilla stjärna</a><a href="#bjaller">Bjällerklang</a><a href="#jakob">Broder Jakob</a><a href="#grace">Amazing Grace</a><a href="#saints">When the Saints</a><a href="#green">Greensleeves</a></nav>
 
 <section class="band" id="warm" style="padding-top:20px"><div class="in">
 <h2>Uppvärmning, cirka 5 minuter</h2>
@@ -109,8 +111,8 @@ button.spot{background:#1db954;border-color:#1db954;color:#0b0b0b}
 <div class="ex"><div class="exh"><h3>3. Upp och ner</h3><button data-play="w3">▶ Spela</button></div>
 <p>De fem tonerna G till höga D, upp och ner. Det är samma toner som i låten, och sista takten landar på G. Ta det långsamt så att fingrarna byter samtidigt.</p>
 <div class="score" data-score="w3"></div></div>
-<div class="ex"><div class="exh"><h3>4. G-durskalan, nivå 2</h3><button data-play="w4">▶ Spela</button></div>
-<p>Hela skalan från G till höga G, först i fjärdedelar och sedan i åttondelar. Korset i början av raden betyder att alla F spelas som F♯: vänster hand plus höger långfinger (123|_5_). Höga F♯ och G tas med oktavklaffen.</p>
+<div class="ex"><div class="exh"><h3>4. G-durskalan <span class="lvl">Nivå 2</span></h3><button data-play="w4">▶ Spela</button></div>
+<p>Hela skalan från G till höga G, först i fjärdedelar och sedan i åttondelar. F♯ tas med vänster hand plus höger långfinger, höga F♯ och G med oktavklaffen. Håll fingrarna nära klaffarna så att åttondelarna blir jämna.</p>
 <div class="score" data-score="w4"></div></div>
 </div></section>
 
@@ -131,21 +133,31 @@ button.spot{background:#1db954;border-color:#1db954;color:#0b0b0b}
 <p class="sub">James Lord Pierpont, 1857 (Jingle Bells), refrängen. Mest B, med samma punkterade rytm som i Ode till glädjen: ”G. A” räknas ”ett-och-två och”.</p>
 <div class="score" data-score="bjaller"></div>
 </div></section>
-<section class="band alt2" id="grace"><div class="in">
+
+<section class="band alt2" id="jakob"><div class="in">
+<div class="exh"><h2 style="margin:0">Broder Jakob <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="jakob"> Klarad</label><button class="spot" data-spot="jakob" data-q="Broder Jakob">Spotify</button><button data-play="jakob">▶ Spela melodin</button></div></div>
+<p class="sub">Traditionell kanon. Nytt här: fyra åttondelar i rad (”D-E-D-C”), räkna ”ett-och-två-och”. Sista raden går ner till låga D och tillbaka. Den går också att spela som kanon: nästa person börjar när du kommer till takt 3.</p>
+<div class="score" data-score="jakob"></div>
+</div></section>
+<section class="band" id="grace"><div class="in">
 <div class="exh"><h2 style="margin:0">Amazing Grace <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="grace"> Klarad</label><button class="spot" data-spot="grace" data-q="Amazing Grace saxophone">Spotify</button><button data-play="grace">▶ Spela melodin</button></div></div>
-<p class="sub">Traditionell psalm, John Newton 1779. Nytt: <b>3/4-takt</b> (tre slag per takt, räkna ”ett två tre”), en <b>upptakt</b> (låten börjar på slag tre), <b>punkterad halvnot</b> (tre slag) och låga E. Bind ihop tonerna mjukt, ta luft där texten andas.</p>
+<p class="sub">Traditionell psalm, John Newton 1779. Tretakt med upptakt: låten börjar på slag tre med låga D. Nytt är <b>punkterad halvnot</b> på slutet (tre slag) och låga E. Bind ihop tonerna mjukt och ta luft där texten andas.</p>
 <div class="score" data-score="grace"></div>
 </div></section>
-<section class="band" id="saints"><div class="in">
+<section class="band alt2" id="saints"><div class="in">
 <div class="exh"><h2 style="margin:0">When the Saints <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="saints"> Klarad</label><button class="spot" data-spot="saints" data-q="When the Saints Go Marching In">Spotify</button><button data-play="saints">▶ Spela melodin</button></div></div>
-<p class="sub">Traditionell, New Orleans-klassiker. Nytt: <b>pauser</b>. Varje fras börjar efter en fjärdedelspaus, så räkna ”ett” tyst och kom in på ”två”. Håll helnoterna i fyra fulla slag med stöd hela vägen. Pröva att spela den lite svängigt när den sitter.</p>
+<p class="sub">Traditionell New Orleans-klassiker. Nytt: <b>pauser</b>. Varje fras börjar efter en fjärdedelspaus, så räkna ”ett” tyst och kom in på ”två”. Håll helnoterna i fyra fulla slag med stöd hela vägen.</p>
 <div class="score" data-score="saints"></div>
 </div></section>
-
+<section class="band" id="green"><div class="in">
+<div class="exh"><h2 style="margin:0">Greensleeves <span class="lvl">Nivå 3</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="green"> Klarad</label><button class="spot" data-spot="green" data-q="Greensleeves">Spotify</button><button data-play="green">▶ Spela melodin</button></div></div>
+<p class="sub">Engelsk folkmelodi från 1500-talet, i a-moll. Svårast hittills: tretakt (räkna 1-2-3), en upptakt före första takten, höga F och förtecknen G♯ (G-greppet plus G♯-klaffen med vänster lillfinger, röd på bilden) och F♯ (höger långfinger).</p>
+<div class="score" data-score="green"></div>
+</div></section>
 <section class="band" style="background:var(--tint)"><div class="in two">
 <div>
 <h2>Så övar du låten</h2>
-<p>Börja med att bara greppa tonerna utan att blåsa, takt för takt, medan du säger notnamnen högt. Spela sedan rad 1 långsamt (tempo 60) tills den sitter, och fortsätt med nästa rad. Öka sedan tempot i små steg med plus-knappen. Inspelningarna på Spotify går ofta i 110–140.</p>
+<p>Börja med att bara greppa tonerna utan att blåsa, takt för takt, medan du säger notnamnen högt. Spela sedan rad 1 långsamt (tempo 60) tills den sitter, och fortsätt med nästa rad.</p>
 <p>Rad 1, 2 och 4 är nästan likadana. Bara slutet skiljer: rad 1 slutar på A, rad 2 och 4 slutar på G.</p>
 </div>
 <div>
@@ -161,92 +173,121 @@ button.spot{background:#1db954;border-color:#1db954;color:#0b0b0b}
 <script>
 {
 const $=id=>document.getElementById(id);
-const F={'-1':['D','123|456',62],0:['E','123|45',64],1:['F♯','123|5',66],8:['F♯','o123|5',78],9:['G','o123|',79],2:['G','123|',67],3:['A','12|',69],4:['B','1|',71],5:['C','2|',72],6:['D','o123|456',74],7:['E','o123|45',76]};
-// p = position (E4 = 0), d = duration in beats; bm = beam start/end
-const q=p=>({p,d:1}),h=p=>({p,d:2}),qd=p=>({p,d:1.5}),e=(p,bm)=>({p,d:.5,bm}),hd=p=>({p,d:3}),w=p=>({p,d:4}),r=d=>({r:1,p:4,d});
-const TS={grace:3},PICK={grace:2};
-const BARS=[
- [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(4),e(3),h(3)],
- [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(3),e(2),h(2)],
- [q(3),q(3),q(4),q(2)],[q(3),e(4,'s'),e(5,'e'),q(4),q(2)],[q(3),e(4,'s'),e(5,'e'),q(4),q(3)],[q(2),q(3),h(-1)],
- [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(3),e(2),h(2)]
-];
-const PIECES={
- w1:[[{p:2,d:4}],[{p:3,d:4}],[{p:4,d:4}],[{p:5,d:4}]],
- w2:[[q(2),q(2),q(2),q(2)],[q(3),q(3),q(3),q(3)],[q(4),q(4),q(4),q(4)],[q(5),q(5),q(5),q(5)]],
- w3:[[q(2),q(3),q(4),q(5)],[q(6),q(5),q(4),q(3)],[q(2),q(3),q(4),q(3)],[{p:2,d:4}]],
- w4:[[q(2),q(3),q(4),q(5)],[q(6),q(7),q(8),q(9)],[q(9),q(8),q(7),q(6)],[q(5),q(4),q(3),q(2)],
-  [e(2,'s'),e(3,'e'),e(4,'s'),e(5,'e'),e(6,'s'),e(7,'e'),e(8,'s'),e(9,'e')],[e(9,'s'),e(8,'e'),e(7,'s'),e(6,'e'),e(5,'s'),e(4,'e'),e(3,'s'),e(2,'e')],[w(2)]],
- grace:[[r(2),q(-1)],[h(2),e(4,'s'),e(2,'e')],[h(4),q(3)],[h(2),q(0)],[h(-1),q(-1)],[h(2),e(4,'s'),e(2,'e')],[h(4),q(3)],[h(6),q(4)],
-  [h(6),e(4,'s'),e(2,'e')],[h(4),q(3)],[h(2),q(0)],[h(-1),q(-1)],[h(2),e(4,'s'),e(2,'e')],[h(4),q(3)],[hd(2)]],
- saints:[[r(1),q(2),q(4),q(5)],[w(6)],[r(1),q(2),q(4),q(5)],[w(6)],[r(1),q(2),q(4),q(5)],[h(6),h(4)],[h(2),h(4)],[w(3)],
-  [q(4),q(4),h(3)],[h(2),q(2),q(4)],[h(6),q(6),q(5)],[w(5)],[q(4),q(5),q(6),q(4)],[h(2),h(3)],[w(2)]],
- ode:BARS,
- blinka:[[q(2),q(2),q(6),q(6)],[q(7),q(7),h(6)],[q(5),q(5),q(4),q(4)],[q(3),q(3),h(2)],
+// Notes: key = staff position (E4 = 0) plus '#' for sharp. [name, fingering, midi]. '+gs' = G♯ pinky key.
+const F={'-1':['D','123|456',62],'0':['E','123|45',64],'1#':['F♯','123|5',66],'2':['G','123|',67],'2#':['G♯','123|+gs',68],'3':['A','12|',69],'4':['B','1|',71],'5':['C','2|',72],'6':['D','o123|456',74],'7':['E','o123|45',76],'8':['F','o123|4',77],'8#':['F♯','o123|5',78],'9':['G','o123|',79]};
+const mk=d=>(p,bm)=>{const k=String(p);return {k,p:parseInt(k),a:k.endsWith('#'),d,bm}};
+const q=mk(1),h=mk(2),qd=mk(1.5),e=mk(.5),hd=mk(3),w=mk(4),r=d=>({r:1,k:'4',p:4,d});
+// Songs: tempo = quarter notes per minute, ts = beats per bar
+const SONGS={
+ w1:{tempo:60,ts:4,bars:[[w(2)],[w(3)],[w(4)],[w(5)]]},
+ w2:{tempo:72,ts:4,bars:[[q(2),q(2),q(2),q(2)],[q(3),q(3),q(3),q(3)],[q(4),q(4),q(4),q(4)],[q(5),q(5),q(5),q(5)]]},
+ w3:{tempo:72,ts:4,bars:[[q(2),q(3),q(4),q(5)],[q(6),q(5),q(4),q(3)],[q(2),q(3),q(4),q(3)],[w(2)]]},
+ w4:{tempo:80,ts:4,bars:[[q(2),q(3),q(4),q(5)],[q(6),q(7),q('8#'),q(9)],[q(9),q('8#'),q(7),q(6)],[q(5),q(4),q(3),q(2)],
+  [e(2,'s'),e(3,'e'),e(4,'s'),e(5,'e'),e(6,'s'),e(7,'e'),e('8#','s'),e(9,'e')],[e(9,'s'),e('8#','e'),e(7,'s'),e(6,'e'),e(5,'s'),e(4,'e'),e(3,'s'),e(2,'e')],[w(2)]]},
+ grace:{tempo:80,ts:3,pickup:true,bars:[[q(-1)],[h(2),e(4,'s'),e(2,'e')],[h(4),q(3)],[h(2),q(0)],[h(-1),q(-1)],[h(2),e(4,'s'),e(2,'e')],[h(4),q(3)],[h(6),q(4)],
+  [h(6),e(4,'s'),e(2,'e')],[h(4),q(3)],[h(2),q(0)],[h(-1),q(-1)],[h(2),e(4,'s'),e(2,'e')],[h(4),q(3)],[hd(2)]]},
+ saints:{tempo:110,ts:4,bars:[[r(1),q(2),q(4),q(5)],[w(6)],[r(1),q(2),q(4),q(5)],[w(6)],[r(1),q(2),q(4),q(5)],[h(6),h(4)],[h(2),h(4)],[w(3)],
+  [q(4),q(4),h(3)],[h(2),q(2),q(4)],[h(6),q(6),q(5)],[w(5)],[q(4),q(5),q(6),q(4)],[h(2),h(3)],[w(2)]]},
+ ode:{tempo:100,ts:4,bars:[
+  [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(4),e(3),h(3)],
+  [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(3),e(2),h(2)],
+  [q(3),q(3),q(4),q(2)],[q(3),e(4,'s'),e(5,'e'),q(4),q(2)],[q(3),e(4,'s'),e(5,'e'),q(4),q(3)],[q(2),q(3),h(-1)],
+  [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(3),e(2),h(2)]]},
+ blinka:{tempo:90,ts:4,bars:[
+  [q(2),q(2),q(6),q(6)],[q(7),q(7),h(6)],[q(5),q(5),q(4),q(4)],[q(3),q(3),h(2)],
   [q(6),q(6),q(5),q(5)],[q(4),q(4),h(3)],[q(6),q(6),q(5),q(5)],[q(4),q(4),h(3)],
-  [q(2),q(2),q(6),q(6)],[q(7),q(7),h(6)],[q(5),q(5),q(4),q(4)],[q(3),q(3),h(2)]],
- bjaller:[[q(4),q(4),h(4)],[q(4),q(4),h(4)],[q(4),q(6),qd(2),e(3)],[{p:4,d:4}],
+  [q(2),q(2),q(6),q(6)],[q(7),q(7),h(6)],[q(5),q(5),q(4),q(4)],[q(3),q(3),h(2)]]},
+ bjaller:{tempo:120,ts:4,bars:[
+  [q(4),q(4),h(4)],[q(4),q(4),h(4)],[q(4),q(6),qd(2),e(3)],[w(4)],
   [q(5),q(5),qd(5),e(5)],[q(5),q(4),q(4),e(4,'s'),e(4,'e')],[q(4),q(3),q(3),q(4)],[h(3),h(6)],
-  [q(4),q(4),h(4)],[q(4),q(4),h(4)],[q(4),q(6),qd(2),e(3)],[{p:4,d:4}],
-  [q(5),q(5),qd(5),e(5)],[q(5),q(4),q(4),e(4,'s'),e(4,'e')],[q(6),q(6),q(5),q(3)],[{p:2,d:4}]]};
-const ALL={};for(const k in PIECES){ALL[k]=[];PIECES[k].forEach((b,bi)=>b.forEach(n=>{n.bar=bi;n.pc=k;n.i=ALL[k].length;ALL[k].push(n)}))}
+  [q(4),q(4),h(4)],[q(4),q(4),h(4)],[q(4),q(6),qd(2),e(3)],[w(4)],
+  [q(5),q(5),qd(5),e(5)],[q(5),q(4),q(4),e(4,'s'),e(4,'e')],[q(6),q(6),q(5),q(3)],[w(2)]]},
+ jakob:{tempo:100,ts:4,bars:[
+  [q(2),q(3),q(4),q(2)],[q(2),q(3),q(4),q(2)],[q(4),q(5),h(6)],[q(4),q(5),h(6)],
+  [e(6,'s'),e(7,'m'),e(6,'m'),e(5,'e'),q(4),q(2)],[e(6,'s'),e(7,'m'),e(6,'m'),e(5,'e'),q(4),q(2)],[q(2),q(-1),h(2)],[q(2),q(-1),h(2)]]},
+ green:{tempo:96,ts:3,pickup:true,bars:[
+  [q(3)],[h(5),q(6)],[qd(7),e(8),q(7)],[h(6),q(4)],
+  [qd(2),e(3),q(4)],[h(5),q(3)],[qd(3),e('2#'),q(3)],[h(4),q('2#')],
+  [h(0),q(3)],[h(5),q(6)],[qd(7),e(8),q(7)],[h(6),q(4)],
+  [qd(2),e(3),q(4)],[qd(5),e(4),q(3)],[qd('2#'),e('1#'),q('2#')],[hd(3)]]}
+};
+const ALL={};for(const k in SONGS){ALL[k]=[];SONGS[k].bars.forEach((b,bi)=>b.forEach(n=>{n.bar=bi;n.pc=k;n.i=ALL[k].length;ALL[k].push(n)}))}
+
 function dia(f,x,y,w){
- const [L,R]=f.split('|'),oct=L.includes('o'),on=(s,d)=>s.includes(d);
+ const [L,R]=f.split('|'),oct=L.includes('o'),on=(s,d)=>s.includes(d),gs=f.includes('+gs');
  const k=(cx,cy,a)=>`<circle cx="${cx}" cy="${cy}" r="12" fill="${a?'var(--ink)':'none'}" stroke="var(--ink)" stroke-width="2.4"/>`;
  let g=`<ellipse cx="14" cy="28" rx="8" ry="12" fill="${oct?'var(--hot)':'none'}" stroke="${oct?'var(--hot)':'var(--mute)'}" stroke-width="2"/>`;
  g+=k(46,28,on(L,'1'))+k(46,62,on(L,'2'))+k(46,96,on(L,'3'));
+ if(gs)g+=`<rect x="64" y="100" width="12" height="20" rx="5" fill="var(--hot)"/>`;
  g+=`<line x1="26" x2="66" y1="124" y2="124" stroke="var(--mute)" stroke-width="2.4" stroke-dasharray="3 4"/>`;
  g+=k(46,148,on(R,'4'))+k(46,182,on(R,'5'))+k(46,216,on(R,'6'));
  return `<svg x="${x-w/2}" y="${y}" width="${w}" height="${w*240/84}" viewBox="0 0 84 240">${g}</svg>`}
 
-function line(bars,first,W,H,last){
+function line(song,bars,first,W,H,last){
  const s=9,y=p=>40+(8-p)*s/2,top=y(8),bot=y(0);
- const pc=bars[0][0].pc,key=pc!=='w1'&&pc!=='w2'&&pc!=='w3',left=(first?92:54)+(key?16:0),bw=(W-left-4)/bars.length,names=$('names').checked,dy=bot+(names?44:22),dw=Math.min(40,bw/5);
+ const left=first?92:54,bw=(W-left-4)/bars.length,names=$('names').checked,dy=bot+(names?44:22),dw=Math.min(40,bw/5);
  let g='';
  for(let p=0;p<=8;p+=2)g+=`<line x1="0" x2="${W-4}" y1="${y(p)}" y2="${y(p)}" stroke="currentColor" stroke-width="1.1" opacity=".75"/>`;
  g+=`<text x="2" y="${y(2)+s*.55}" font-size="${s*4.4}" style="font-family:'Noto Music',serif" fill="currentColor">𝄞</text>`;
- if(key)g+=`<text x="46" y="${y(8)+s*.95}" font-size="${s*2.8}" style="font-family:'Noto Music',serif" fill="currentColor">♯</text>`;
- if(first){const tx=62+(key?16:0),ts=TS[pc]||4;g+=`<text x="${tx}" y="${y(4)-1}" font-size="22" font-weight="800" text-anchor="middle" fill="currentColor">${ts}</text><text x="${tx}" y="${y(0)-1}" font-size="22" font-weight="800" text-anchor="middle" fill="currentColor">4</text>`}
- g+=`<text x="${left}" y="${top-14}" font-size="13" fill="var(--mute)">Takt ${bars[0][0].bar+1}</text>`;
+ if(first)g+=`<text x="62" y="${y(4)-1}" font-size="22" font-weight="800" text-anchor="middle" fill="currentColor">${song.ts}</text><text x="62" y="${y(0)-1}" font-size="22" font-weight="800" text-anchor="middle" fill="currentColor">4</text>`;
+ const b0=bars[0][0].bar;
+ g+=`<text x="${left}" y="${top-14}" font-size="13" fill="var(--mute)">${song.pickup&&b0===0?'Upptakt':'Takt '+(song.pickup?b0:b0+1)}</text>`;
  bars.forEach((b,bi)=>{
   const bx=left+bi*bw,sl=bw/b.length;
   g+=`<line x1="${bx+bw}" x2="${bx+bw}" y1="${top}" y2="${bot}" stroke="currentColor" stroke-width="${b[0].bar===last?4:1.3}"/>`;
-  let beam=null;
+  let grp=[];
   b.forEach((n,ni)=>{
    const x=bx+sl*(ni+.5);
    if(n.r){g+=`<g class="n r" data-k="${n.pc}:${n.i}"><text x="${x}" y="${y(4)+(n.d>=2?0:s*1.1)}" text-anchor="middle" font-size="${s*(n.d>=2?3:3.4)}" style="font-family:'Noto Music',serif" fill="currentColor">${n.d>=4?'𝄻':n.d>=2?'𝄼':'𝄽'}</text>${names?`<text x="${x}" y="${bot+30}" text-anchor="middle" font-size="13" fill="var(--mute)">paus</text>`:''}</g>`;return}
-   const cy=y(n.p),[nm,f]=F[n.p],up=n.p<4,hol=n.d>=2;
+   const cy=y(n.p),[nm,f]=F[n.k],up=n.p<4,hol=n.d>=2;
    const sx=up?x+s*.6:x-s*.6,se=up?cy-s*3.4:cy+s*3.4;
    let t=`<g class="n" data-k="${n.pc}:${n.i}"><rect x="${x-sl/2}" y="0" width="${sl}" height="${H}" fill="transparent"/>`;
+   if(n.p<=-2)t+=`<line x1="${x-s*1.1}" x2="${x+s*1.1}" y1="${y(-2)}" y2="${y(-2)}" stroke="currentColor" stroke-width="1.3"/>`;
+   if(n.p>=10)t+=`<line x1="${x-s*1.1}" x2="${x+s*1.1}" y1="${y(10)}" y2="${y(10)}" stroke="currentColor" stroke-width="1.3"/>`;
+   if(n.a)t+=`<text class="ac" x="${x-s*1.9}" y="${cy+s*.55}" font-size="${s*2}" text-anchor="middle" fill="currentColor">♯</text>`;
    t+=`<ellipse class="hd" cx="${x}" cy="${cy}" rx="${s*.68}" ry="${s*.46}" fill="${hol?'none':'currentColor'}" stroke="currentColor" stroke-width="${hol?s*.18:1}" transform="rotate(-25 ${x} ${cy})"/>`;
-   if(n.d<4)t+=`<line class="st" x1="${sx}" x2="${sx}" y1="${cy}" y2="${se}" stroke="currentColor" stroke-width="1.5"/>`;
-   if(n.d===3)t+=`<circle class="hd" cx="${x+s*1.2}" cy="${n.p%2?cy:cy-s*.5}" r="2.2" fill="currentColor"/>`;
-   if(n.d===1.5)t+=`<circle class="hd" cx="${x+s*1.2}" cy="${n.p%2?cy:cy-s*.5}" r="2.2" fill="currentColor"/>`;
-   if(n.d===.5&&!n.bm)t+=`<path class="st" d="M${sx} ${se} q ${s*.2} ${s*1.1} ${s*1.1} ${s*1.6} q ${s*.4} ${s*.6} ${s*.05} ${s*1.4}" fill="none" stroke="currentColor" stroke-width="2.2"/>`;
-   if(n.bm==='s')beam={x:sx,y:se};
-   if(n.bm==='e'&&beam){const by=Math.max(beam.y,se);g+=`<line x1="${beam.x}" x2="${sx}" y1="${by}" y2="${by}" stroke="currentColor" stroke-width="${s*.5}"/>`;t=t.replace(`y2="${se}"`,`y2="${by}"`);beam.fix=by}
+   if(n.d===1.5||n.d===3)t+=`<circle class="hd" cx="${x+s*1.2}" cy="${n.p%2?cy:cy-s*.5}" r="2.2" fill="currentColor"/>`;
+   if(n.bm){grp.push({sx,cy,up,n});t+='STEM'+n.i}
+   else if(n.d<4)t+=`<line class="st" x1="${sx}" x2="${sx}" y1="${cy}" y2="${se}" stroke="currentColor" stroke-width="1.5"/>`;
+   if(n.d===.5&&!n.bm)t+=`<path class="st" d="M${sx} ${se} q ${s*.2} ${up?s*1.1:-s*1.1} ${s*1.1} ${up?s*1.6:-s*1.6} q ${s*.4} ${up?s*.6:-s*.6} ${s*.05} ${up?s*1.4:-s*1.4}" fill="none" stroke="currentColor" stroke-width="2.2"/>`;
    if(names)t+=`<text x="${x}" y="${bot+30}" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${nm}</text>`;
    t+=dia(f,x,dy,dw)+'</g>';
    g+=t;
+   if(n.bm==='e'&&grp.length){
+    const dn=grp.filter(o=>!o.up).length>=grp.length/2,
+     by=dn?Math.max(...grp.map(o=>o.cy))+s*3.4:Math.min(...grp.map(o=>o.cy))-s*3.4;
+    grp.forEach(o=>{const xx=dn?o.sx-(o.up?s*1.2:0):o.sx+(o.up?0:s*1.2);g=g.replace('STEM'+o.n.i,`<line class="st" x1="${xx}" x2="${xx}" y1="${o.cy}" y2="${by}" stroke="currentColor" stroke-width="1.5"/>`);o.xx=xx});
+    g+=`<line x1="${grp[0].xx}" x2="${grp[grp.length-1].xx}" y1="${by}" y2="${by}" stroke="currentColor" stroke-width="${s*.5}"/>`;grp=[]}
   });
-  if(beam&&beam.fix)g=g.replace(new RegExp(`x1="${beam.x}" x2="${beam.x}" y1="([0-9.]+)" y2="${beam.y}"`),(m,a)=>`x1="${beam.x}" x2="${beam.x}" y1="${a}" y2="${beam.fix}"`);
  });
  return g}
 
 function draw(){
  document.querySelectorAll('[data-score]').forEach(sc=>{
-  const W=sc.clientWidth;if(!W)return;const bars=PIECES[sc.dataset.score],last=bars.length-1;
-  const per=W<640?2:4,rows=[];for(let i=0;i<bars.length;i+=per)rows.push(bars.slice(i,i+per));
+  const W=sc.clientWidth;if(!W)return;const song=SONGS[sc.dataset.score],bars=song.bars,last=bars.length-1;
+  const per=W<640?2:4,cap=W<640?9:18,rows=[];let row=[],cnt=0;bars.forEach(b=>{if(row.length&&(row.length>=per||cnt+b.length>cap)){rows.push(row);row=[];cnt=0}row.push(b);cnt+=b.length});if(row.length)rows.push(row);
   const dw=Math.min(40,(W-60)/per/5),H=Math.round(9*4+40+($('names').checked?44:22)+dw*240/84+26);
   sc.innerHTML=rows.map(()=>`<div class="sys" style="height:${H}px"><svg></svg></div>`).join('');
-  sc.querySelectorAll('svg').forEach((sv,i)=>{sv.innerHTML=line(rows[i],i===0,W,H,last)});
+  sc.querySelectorAll('svg').forEach((sv,i)=>{sv.innerHTML=line(song,rows[i],i===0,W,H,last)});
  });
  mark(cur);
 }
 let cur='',lastSys=null;
 function mark(k){document.querySelectorAll('.n').forEach(n=>n.classList.toggle('on',n.dataset.k===k))}
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 function follow(k){if(!$('follow').checked)return;const el=document.querySelector(`.n[data-k="${k}"]`);const sy=el&&el.closest('.sys');
- if(sy&&sy!==lastSys){lastSys=sy;sy.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}}
+ if(sy&&sy!==lastSys){lastSys=sy;sy.scrollIntoView({behavior:smooth(),block:'center'})}}
+
+/* tempo per song: preset from the song, adjustable 40-200 */
+const T={};
+document.querySelectorAll('[data-play]').forEach(bt=>{
+ const pc=bt.dataset.play,def=SONGS[pc].tempo;T[pc]=def;
+ const box=document.createElement('div');box.className='tempo';
+ box.innerHTML=`<label for="t-${pc}">Tempo</label><input type="range" id="t-${pc}" min="40" max="200" step="2" value="${def}"><output id="o-${pc}">${def} bpm</output><button type="button" class="rst" title="Återställ till låtens tempo" aria-label="Återställ tempo till ${def}">↺</button>`;
+ bt.before(box);
+ const r=box.querySelector('input'),o=box.querySelector('output'),set=v=>{T[pc]=+v;r.value=v;o.textContent=v+" bpm"};
+ r.oninput=()=>set(r.value);box.querySelector('.rst').onclick=()=>set(def);
+});
 
 let ac=null,timers=[],oscs=[];
 function tone(m,t,len){
@@ -260,23 +301,22 @@ function btns(){document.querySelectorAll('[data-play]').forEach(bt=>{const on=b
 function stop(){timers.forEach(clearTimeout);timers=[];oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];cur='';lastSys=null;mark('');playing='';btns();$('cnt').hidden=true;Sax.busy(false)}
 function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=acc?1760:1320;g.gain.setValueAtTime(acc?.22:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.07);oscs.push(o)}
 async function play(pc){stop();if(!audio())return;playing=pc;btns();
- try{await ac.resume()}catch(e){}if(playing!==pc)return;
- const b=60/+$('tempo').value,t0=ac.currentTime+.15,cnt=$('cnt'),first=document.querySelector(`[data-score="${pc}"] .sys`);
- if($('follow').checked&&first){lastSys=first;first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
- const CI=TS[pc]||4;for(let i=0;i<CI;i++){click(t0+i*b,i===0);timers.push(setTimeout(()=>{cnt.hidden=false;cnt.textContent=i+1;cnt.classList.remove('pulse');void cnt.offsetWidth;cnt.classList.add('pulse')},(i*b+.15)*1000))}
- const s0=CI*b;timers.push(setTimeout(()=>{cnt.hidden=true},(s0+.15)*1000));let t=s0;
- Sax.busy(true);ALL[pc].forEach(n=>{const k=pc+':'+n.i;if(!n.r)tone(F[n.p][2],t0+t,n.d*b*.92);timers.push(setTimeout(()=>{cur=k;mark(k);follow(k)},(t+.15)*1000));t+=n.d*b});
+ try{await ac.resume()}catch(e){}if(playing!==pc)return;Sax.busy(true);
+ const song=SONGS[pc],n0=song.ts,b=60/T[pc],t0=ac.currentTime+.15,cnt=$('cnt'),first=document.querySelector(`[data-score="${pc}"] .sys`);
+ if($('follow').checked&&first){lastSys=first;first.scrollIntoView({behavior:smooth(),block:'center'})}
+ for(let i=0;i<n0;i++){click(t0+i*b,i===0);timers.push(setTimeout(()=>{cnt.hidden=false;cnt.textContent=i+1;cnt.classList.remove('pulse');void cnt.offsetWidth;cnt.classList.add('pulse')},(i*b+.15)*1000))}
+ // a pickup bar starts on the last beat(s) of the count-in bar
+ const pick=song.pickup?song.bars[0].reduce((a,n)=>a+n.d,0):0,s0=(n0-pick)*b;
+ timers.push(setTimeout(()=>{cnt.hidden=true},(n0*b+.15-(pick?b*.5:0))*1000));let t=s0;
+ ALL[pc].forEach(n=>{const k=pc+':'+n.i;if(!n.r)tone(F[n.k][2],t0+t,n.d*b*.92);timers.push(setTimeout(()=>{cur=k;mark(k);follow(k)},(t+.15)*1000));t+=n.d*b});
  timers.push(setTimeout(()=>{cur='';mark('');playing='';btns();Sax.busy(false);if($('loop').checked)play(pc)},(t+.4)*1000))}
 document.querySelectorAll('[data-play]').forEach(bt=>{bt.dataset.label=bt.textContent;bt.onclick=()=>playing===bt.dataset.play?stop():play(bt.dataset.play)});
-const TK='saxTempo',tset=v=>{v=Math.max(40,Math.min(200,Math.round(v/5)*5));$('tempo').value=v;$('tval').textContent=v+' bpm';try{localStorage.setItem(TK,v)}catch(e){}};
-try{tset(+localStorage.getItem(TK)||80)}catch(e){tset(80)}
-$('tempo').oninput=()=>tset(+$('tempo').value);$('tdn').onclick=()=>tset(+$('tempo').value-5);$('tup').onclick=()=>tset(+$('tempo').value+5);
 $('stop').onclick=stop;
 $('names').onchange=draw;
-document.addEventListener('click',ev=>{const g=ev.target.closest('.n');if(!g||!audio())return;const [pc,i]=g.dataset.k.split(':'),n=ALL[pc][+i];if(n.r)return;tone(F[n.p][2],ac.currentTime+.02,.8);cur=g.dataset.k;mark(cur)});
+document.addEventListener('click',ev=>{const g=ev.target.closest('.n');if(!g||!audio())return;const [pc,i]=g.dataset.k.split(':'),n=ALL[pc][+i];if(n.r)return;tone(F[n.k][2],ac.currentTime+.02,.8);cur=g.dataset.k;mark(cur)});
 const ro=new ResizeObserver(draw);document.querySelectorAll('[data-score]').forEach(e=>ro.observe(e));
 document.querySelectorAll('[data-done]').forEach(c=>{c.checked=Sax.done(c.dataset.done);c.onchange=()=>Sax.done(c.dataset.done,c.checked)});
-window.SONG={ALL,PIECES,TS,PICK,mark,follow,stop,audio,tone,F,get ac(){return ac}};
+window.SONG={ALL,SONGS,T,mark,follow,stop};
 if(document.fonts)document.fonts.ready.then(draw);
 }
 </script>
