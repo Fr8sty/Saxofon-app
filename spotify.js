@@ -55,6 +55,8 @@
     let b = 0; TL[pc] = S.ALL[pc].map(n => { const o = { n, s: b, e: b + n.d }; b += n.d; return o; });
     TL[pc].total = b;
     TL[pc].first = (TL[pc].find(o => !o.n.r) || { s: 0 }).s;
+    const sg = S.SONGS[pc];
+    TL[pc].pick = sg && sg.pickup ? sg.bars[0].reduce((a, n) => a + n.d, 0) : 0;
   }
   const cfg = pc => ls.get('saxSp-' + pc, null);
   const setCfg = (pc, c) => ls.set('saxSp-' + pc, c);
@@ -158,12 +160,44 @@ ${c.start == null ? '' : `<div class="fine" style="margin-top:14px"><span>Start<
     return e.message || 'Något gick fel.';
   }
 
+  // ---------- inräkning ----------
+  const cntEl = () => document.getElementById('cnt');
+  function showCnt(n) {
+    const c = cntEl(); if (!c) return;
+    if (!n) { c.hidden = true; return; }
+    if (c.textContent === String(n) && !c.hidden) return;
+    c.hidden = false; c.textContent = n; c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse');
+  }
+  let ac2 = null;
+  function tick(t, acc) {
+    const o = ac2.createOscillator(), g = ac2.createGain();
+    o.type = 'square'; o.frequency.value = acc ? 1760 : 1320;
+    g.gain.setValueAtTime(acc ? .22 : .14, t); g.gain.exponentialRampToValueAtTime(.001, t + .06);
+    o.connect(g); g.connect(ac2.destination); o.start(t); o.stop(t + .07);
+  }
+  const songTs = pc => (S.SONGS[pc] && S.SONGS[pc].ts) || 4;
+  // Räknar in ett takt i låtens tempo (med klick) innan Spotify startar.
+  async function countIn(pc, bpm) {
+    const n = songTs(pc) - ((TL[pc] && TL[pc].pick) || 0), beat = 60 / bpm;
+    try { ac2 = ac2 || new (window.AudioContext || window.webkitAudioContext)(); await ac2.resume(); } catch (e) { ac2 = null; }
+    const t0 = ac2 ? ac2.currentTime + .1 : 0;
+    for (let i = 0; i < n; i++) {
+      if (ac2) tick(t0 + i * beat, i === 0);
+      setTimeout(() => showCnt(i + 1), (.1 + i * beat) * 1000);
+    }
+    await new Promise(r => setTimeout(r, (.1 + n * beat) * 1000 - 250)); // Spotify behöver en kort stund på sig
+  }
+
   // ---------- uppspelning och synk ----------
   let sync = null, poll = null, raf = null, pending = null;
   async function start(pc, retry) {
     const c = cfg(pc);
     S.stop();
+    // Har inspelningen ett intro som är minst en takt långt räknar appen in på slagen i inspelningen.
+    // Annars räknar appen in själv innan Spotify startar.
+    const bpm = c.bpm || S.T[pc] || 100, own = !(c.start != null && c.start >= songTs(pc) * 60000 / bpm);
     try {
+      if (own) { if (dlg.open) dlg.close(); await countIn(pc, bpm); }
       try { await api('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [c.uri], position_ms: 0 }) }); }
       catch (e) {
         if (e.status !== 404) throw e;
@@ -175,6 +209,7 @@ ${c.start == null ? '' : `<div class="fine" style="margin-top:14px"><span>Start<
       pending = null;
       if (dlg.open) dlg.close();
       begin(pc);
+      if (own) setTimeout(() => showCnt(0), 400);
     } catch (e) {
       if (e.status === 404 && !retry) {
         pending = pc;
@@ -220,6 +255,10 @@ ${c.start == null ? '' : `<div class="fine" style="margin-top:14px"><span>Start<
       if (c.start != null && sync.playing) {
         const tl = TL[pc], beatMs = 60000 / c.bpm;
         let b = (p - c.start) / beatMs;
+        const ts = songTs(pc), pick = tl.pick || 0;
+        // inräkning på inspelningens slag, takten före melodin
+        if (b < 0 && b >= -(ts - pick) && c.start >= ts * beatMs) { sync.cnt = true; showCnt(Math.floor(b + ts - pick) + 1); }
+        else if (sync.cnt) { sync.cnt = false; showCnt(0); }
         if (b >= tl.total) b = b % tl.total; // vers två, tre …
         const o = b >= 0 ? tl.find(x => b >= x.s && b < x.e) : null;
         const k = o ? pc + ':' + o.n.i : '';
@@ -236,6 +275,7 @@ ${c.start == null ? '' : `<div class="fine" style="margin-top:14px"><span>Start<
     $('sptap').hidden = c.start != null && !sync.taps.length;
   }
   function end(keep) {
+    showCnt(0);
     clearInterval(poll); cancelAnimationFrame(raf); poll = raf = null;
     if (sync) S.mark('');
     sync = null; bar.hidden = true; document.body.classList.remove('spon');
