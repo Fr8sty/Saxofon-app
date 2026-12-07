@@ -4,5 +4,5 @@
 
 - `index.html`: startmeny
 - `notlasning.html`: notläsning och quiz
-- `ode-till-gladjen.html`: Ode till glädjen med uppvärmning
+- `latar.html`: uppvärmning och låtar (Ode till glädjen, Blinka lilla stjärna, Bjällerklang)
 - `sw.js`: offline-stöd. Höj `VERSION` när filer ändras.

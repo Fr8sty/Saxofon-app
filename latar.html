@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ode till glädjen, saxofon</title>
+<title>Låtar för saxofon</title>
 <meta name="theme-color" content="#d9a536">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -42,6 +42,14 @@ button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radi
 button.sec{background:transparent;color:#17140e}
 button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .score{display:grid;gap:6px}
+.jump{position:sticky;top:0;z-index:5;display:flex;gap:6px 20px;overflow-x:auto;background:var(--ink);padding:10px max(5vw,16px)}
+.jump a{color:var(--bg);font-weight:600;white-space:nowrap;text-underline-offset:4px;padding:6px 0}
+html{scroll-padding-top:56px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spot{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#1db954;color:#0b0b0b;font-weight:700;text-decoration:none}
+.spot:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.sub{color:var(--mute);font-size:15px;margin-top:4px}
+.alt2{background:var(--tint)}
 .ex{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 .exh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
 h3{font-size:19px;font-weight:800;margin:0}
@@ -70,8 +78,8 @@ button.live{background:var(--hot)!important;border-color:var(--hot)!important;co
 <div class="cnt" id="cnt" hidden aria-live="assertive"></div>
 <header class="band top"><div class="in">
 <a class="back" href="./">← Meny</a>
-<h1>Ode till glädjen</h1>
-<p>Ludwig van Beethoven, ur nionde symfonin. Skriven i G-dur för saxofon, med greppet under varje not. Bara sex olika toner: låga D, G, A, B, C och höga D (med oktavklaffen). Börja med uppvärmningen, den tar ungefär fem minuter.</p>
+<h1>Låtar för saxofon</h1>
+<p>Tre lätta, fria melodier med notnamn och greppet under varje not. Börja med uppvärmningen, den tar ungefär fem minuter. Spotify-knappen öppnar låten i Spotify, och den här sidan ligger kvar där du var.</p>
 <div class="ctl">
 <button id="stop" class="sec">■ Stopp</button>
 <label>Tempo <select id="tempo"><option value="60">60 (långsamt)</option><option value="80" selected>80</option><option value="100">100</option><option value="120">120</option></select></label>
@@ -80,6 +88,7 @@ button.live{background:var(--hot)!important;border-color:var(--hot)!important;co
 <label><input type="checkbox" id="follow" checked> Följ med (autoscroll)</label>
 </div>
 </div></header>
+<nav class="jump" aria-label="Hoppa till"><a href="#warm">Uppvärmning</a><a href="#ode">Ode till glädjen</a><a href="#blinka">Blinka lilla stjärna</a><a href="#bjaller">Bjällerklang</a></nav>
 
 <section class="band" id="warm" style="padding-top:20px"><div class="in">
 <h2>Uppvärmning, cirka 5 minuter</h2>
@@ -95,11 +104,23 @@ button.live{background:var(--hot)!important;border-color:var(--hot)!important;co
 <div class="score" data-score="w3"></div></div>
 </div></section>
 
-<main class="band" style="padding-top:8px"><div class="in">
-<div class="exh"><h2 style="margin:0">Ode till glädjen</h2><button data-play="ode">▶ Spela melodin</button></div>
+<main class="band" id="ode" style="padding-top:8px"><div class="in">
+<div class="exh"><h2 style="margin:0">Ode till glädjen</h2><div class="acts"><a class="spot" href="https://open.spotify.com/search/Ode%20to%20Joy%20Beethoven" target="_blank" rel="noopener">Lyssna på Spotify ↗</a><button data-play="ode">▶ Spela melodin</button></div></div>
+<p class="sub">Ludwig van Beethoven, ur nionde symfonin. Sex toner: låga D, G, A, B, C och höga D (med oktavklaffen).</p>
 <div class="score" data-score="ode"></div>
 <div class="key" style="margin-top:8px"><span>Varje uppspelning börjar med fyra inräkningsslag. Klicka på en not för att höra den.</span><span>Fyllt hål = tryck ner. Röd oval = oktavklaffen, som du bara behöver till höga D.</span></div>
 </div></main>
+
+<section class="band alt2" id="blinka"><div class="in">
+<div class="exh"><h2 style="margin:0">Blinka lilla stjärna</h2><div class="acts"><a class="spot" href="https://open.spotify.com/search/Blinka%20lilla%20stj%C3%A4rna" target="_blank" rel="noopener">Lyssna på Spotify ↗</a><button data-play="blinka">▶ Spela melodin</button></div></div>
+<p class="sub">Traditionell melodi. Bara fjärdedelar och halvnoter, med höga D och E (oktavklaffen) i början. Rad 2 är samma takt två gånger, och sista raden är som den första.</p>
+<div class="score" data-score="blinka"></div>
+</div></section>
+<section class="band" id="bjaller"><div class="in">
+<div class="exh"><h2 style="margin:0">Bjällerklang</h2><div class="acts"><a class="spot" href="https://open.spotify.com/search/Bj%C3%A4llerklang" target="_blank" rel="noopener">Lyssna på Spotify ↗</a><button data-play="bjaller">▶ Spela melodin</button></div></div>
+<p class="sub">James Lord Pierpont, 1857 (Jingle Bells), refrängen. Mest B, med samma punkterade rytm som i Ode till glädjen: ”G. A” räknas ”ett-och-två och”.</p>
+<div class="score" data-score="bjaller"></div>
+</div></section>
 
 <section class="band" style="background:var(--tint)"><div class="in two">
 <div>
@@ -108,7 +129,7 @@ button.live{background:var(--hot)!important;border-color:var(--hot)!important;co
 <p>Rad 1, 2 och 4 är nästan likadana. Bara slutet skiljer: rad 1 slutar på A, rad 2 och 4 slutar på G.</p>
 </div>
 <div>
-<h2>Det nya i rytmen</h2>
+<h2>Det nya i rytmen i Ode till glädjen</h2>
 <div class="tip">
 <p><b>Punkterad fjärdedel + åttondel</b> (slutet av rad 1, 2 och 4): räkna ”ett-och-två och”. Den punkterade noten håller i ett och ett halvt slag, åttondelen kommer på ”och”.</p>
 <p><b>Två åttondelar ihop</b> (rad 3): B och C delar på ett slag, ”två-och”.</p>
@@ -120,7 +141,7 @@ button.live{background:var(--hot)!important;border-color:var(--hot)!important;co
 <script>
 {
 const $=id=>document.getElementById(id);
-const F={'-1':['D','123|456',62],2:['G','123|',67],3:['A','12|',69],4:['B','1|',71],5:['C','2|',72],6:['D','o123|456',74]};
+const F={'-1':['D','123|456',62],2:['G','123|',67],3:['A','12|',69],4:['B','1|',71],5:['C','2|',72],6:['D','o123|456',74],7:['E','o123|45',76]};
 // p = position (E4 = 0), d = duration in beats; bm = beam start/end
 const q=p=>({p,d:1}),h=p=>({p,d:2}),qd=p=>({p,d:1.5}),e=(p,bm)=>({p,d:.5,bm});
 const BARS=[
@@ -133,7 +154,14 @@ const PIECES={
  w1:[[{p:2,d:4}],[{p:3,d:4}],[{p:4,d:4}],[{p:5,d:4}]],
  w2:[[q(2),q(2),q(2),q(2)],[q(3),q(3),q(3),q(3)],[q(4),q(4),q(4),q(4)],[q(5),q(5),q(5),q(5)]],
  w3:[[q(2),q(3),q(4),q(5)],[q(6),q(5),q(4),q(3)],[q(2),q(3),q(4),q(3)],[{p:2,d:4}]],
- ode:BARS};
+ ode:BARS,
+ blinka:[[q(2),q(2),q(6),q(6)],[q(7),q(7),h(6)],[q(5),q(5),q(4),q(4)],[q(3),q(3),h(2)],
+  [q(6),q(6),q(5),q(5)],[q(4),q(4),h(3)],[q(6),q(6),q(5),q(5)],[q(4),q(4),h(3)],
+  [q(2),q(2),q(6),q(6)],[q(7),q(7),h(6)],[q(5),q(5),q(4),q(4)],[q(3),q(3),h(2)]],
+ bjaller:[[q(4),q(4),h(4)],[q(4),q(4),h(4)],[q(4),q(6),qd(2),e(3)],[{p:4,d:4}],
+  [q(5),q(5),qd(5),e(5)],[q(5),q(4),q(4),e(4,'s'),e(4,'e')],[q(4),q(3),q(3),q(4)],[h(3),h(6)],
+  [q(4),q(4),h(4)],[q(4),q(4),h(4)],[q(4),q(6),qd(2),e(3)],[{p:4,d:4}],
+  [q(5),q(5),qd(5),e(5)],[q(5),q(4),q(4),e(4,'s'),e(4,'e')],[q(6),q(6),q(5),q(3)],[{p:2,d:4}]]};
 const ALL={};for(const k in PIECES){ALL[k]=[];PIECES[k].forEach((b,bi)=>b.forEach(n=>{n.bar=bi;n.pc=k;n.i=ALL[k].length;ALL[k].push(n)}))}
 function dia(f,x,y,w){
  const [L,R]=f.split('|'),oct=L.includes('o'),on=(s,d)=>s.includes(d);
