@@ -1,6 +1,6 @@
 // Höj VERSION när filer ändras, så hämtar appen den nya versionen.
-const VERSION = 'sax-v5';
-const FILES = ['./', 'index.html', 'notlasning.html', 'latar.html', 'app.js', 'tool.css', 'spotify.js', 'metronom.html', 'stamapparat.html', 'framsteg.html',
+const VERSION = 'sax-v6';
+const FILES = ['./', 'index.html', 'notlasning.html', 'latar.html', 'app.js', 'tool.css', 'spotify.js', 'listen.js', 'metronom.html', 'stamapparat.html', 'framsteg.html',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -93,8 +93,10 @@ button.spot{background:#1db954;border-color:#1db954;color:#0b0b0b}
 <button id="stop" class="sec">■ Stopp</button>
 <label>Klang som <select id="inst"><option value="-9">altsax</option><option value="-14">tenorsax</option><option value="-2">sopransax</option><option value="-21">barytonsax</option></select></label>
 <label><input type="checkbox" id="names" checked> Notnamn</label>
+<label><input type="checkbox" id="grip" checked> Grepp</label>
 <label><input type="checkbox" id="follow" checked> Följ med (autoscroll)</label>
 <label><input type="checkbox" id="loop"> Upprepa</label>
+<label><input type="checkbox" id="listen"> 🎤 Lyssna och rätta</label>
 </div>
 </div></header>
 <nav class="jump" aria-label="Hoppa till"><a href="#warm">Uppvärmning</a><a href="#ode">Ode till glädjen</a><a href="#blinka">Blinka lilla stjärna</a><a href="#bjaller">Bjällerklang</a><a href="#jakob">Broder Jakob</a><a href="#grace">Amazing Grace</a><a href="#saints">When the Saints</a><a href="#green">Greensleeves</a></nav>
@@ -251,7 +253,7 @@ function line(song,bars,first,W,H,last){
    else if(n.d<4)t+=`<line class="st" x1="${sx}" x2="${sx}" y1="${cy}" y2="${se}" stroke="currentColor" stroke-width="1.5"/>`;
    if(n.d===.5&&!n.bm)t+=`<path class="st" d="M${sx} ${se} q ${s*.2} ${up?s*1.1:-s*1.1} ${s*1.1} ${up?s*1.6:-s*1.6} q ${s*.4} ${up?s*.6:-s*.6} ${s*.05} ${up?s*1.4:-s*1.4}" fill="none" stroke="currentColor" stroke-width="2.2"/>`;
    if(names)t+=`<text x="${x}" y="${bot+30}" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${nm}</text>`;
-   t+=dia(f,x,dy,dw)+'</g>';
+   if($('grip').checked)t+=dia(f,x,dy,dw);t+='</g>';
    g+=t;
    if(n.bm==='e'&&grp.length){
     const dn=grp.filter(o=>!o.up).length>=grp.length/2,
@@ -266,11 +268,11 @@ function draw(){
  document.querySelectorAll('[data-score]').forEach(sc=>{
   const W=sc.clientWidth;if(!W)return;const song=SONGS[sc.dataset.score],bars=song.bars,last=bars.length-1;
   const per=W<640?2:4,cap=W<640?9:18,rows=[];let row=[],cnt=0;bars.forEach(b=>{if(row.length&&(row.length>=per||cnt+b.length>cap)){rows.push(row);row=[];cnt=0}row.push(b);cnt+=b.length});if(row.length)rows.push(row);
-  const dw=Math.min(40,(W-60)/per/5),H=Math.round(9*4+40+($('names').checked?44:22)+dw*240/84+26);
+  const dw=Math.min(40,(W-60)/per/5),H=Math.round(9*4+40+($('names').checked?44:22)+($('grip').checked?dw*240/84+26:8));
   sc.innerHTML=rows.map(()=>`<div class="sys" style="height:${H}px"><svg></svg></div>`).join('');
   sc.querySelectorAll('svg').forEach((sv,i)=>{sv.innerHTML=line(song,rows[i],i===0,W,H,last)});
  });
- mark(cur);
+ mark(cur);if(window.onScoreDrawn)window.onScoreDrawn();
 }
 let cur='',lastSys=null;
 function mark(k){document.querySelectorAll('.n').forEach(n=>n.classList.toggle('on',n.dataset.k===k))}
@@ -312,14 +314,16 @@ async function play(pc){stop();if(!audio())return;playing=pc;btns();
  timers.push(setTimeout(()=>{cur='';mark('');playing='';btns();Sax.busy(false);if($('loop').checked)play(pc)},(t+.4)*1000))}
 document.querySelectorAll('[data-play]').forEach(bt=>{bt.dataset.label=bt.textContent;bt.onclick=()=>playing===bt.dataset.play?stop():play(bt.dataset.play)});
 $('stop').onclick=stop;
-$('names').onchange=draw;
+['names','grip','follow','loop'].forEach(id=>{const c=$(id);try{const v=localStorage.getItem('saxOpt-'+id);if(v!==null)c.checked=v==='1'}catch(e){}
+ c.addEventListener('change',()=>{try{localStorage.setItem('saxOpt-'+id,c.checked?'1':'0')}catch(e){}if(id==='names'||id==='grip')draw()})});
 document.addEventListener('click',ev=>{const g=ev.target.closest('.n');if(!g||!audio())return;const [pc,i]=g.dataset.k.split(':'),n=ALL[pc][+i];if(n.r)return;tone(F[n.k][2],ac.currentTime+.02,.8);cur=g.dataset.k;mark(cur)});
 const ro=new ResizeObserver(draw);document.querySelectorAll('[data-score]').forEach(e=>ro.observe(e));
 document.querySelectorAll('[data-done]').forEach(c=>{c.checked=Sax.done(c.dataset.done);c.onchange=()=>Sax.done(c.dataset.done,c.checked)});
-window.SONG={ALL,SONGS,T,mark,follow,stop};
+window.SONG={ALL,SONGS,T,F,mark,follow,stop,draw};
 if(document.fonts)document.fonts.ready.then(draw);
 }
 </script>
 <script src="spotify.js"></script>
+<script src="listen.js"></script>
 </body>
 </html>
