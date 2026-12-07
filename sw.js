@@ -1,5 +1,5 @@
 // Höj VERSION när filer ändras, så hämtar appen den nya versionen.
-const VERSION = 'sax-v1';
+const VERSION = 'sax-v2';
 const FILES = ['./', 'index.html', 'notlasning.html', 'latar.html', 'app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

@@ -72,6 +72,7 @@ svg text{font-family:Archivo,sans-serif}
 button.live{background:var(--hot)!important;border-color:var(--hot)!important;color:#fff!important}
 @media(prefers-reduced-motion:no-preference){.pulse{animation:pl .35s ease-out}@keyframes pl{from{transform:translate(-50%,-50%) scale(1.25)}to{transform:translate(-50%,-50%) scale(1)}}}
 .back{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px;color:#17140e;font-weight:600;text-decoration:none}.back:hover{text-decoration:underline}
+.tempo{display:flex;align-items:center;gap:8px;font-weight:600}.tempo input{width:150px;accent-color:#17140e}.tb{min-width:44px;padding:0;font-size:22px;line-height:1}.tempo output{min-width:4.5em;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -82,7 +83,7 @@ button.live{background:var(--hot)!important;border-color:var(--hot)!important;co
 <p>Tre lätta, fria melodier med notnamn och greppet under varje not. Börja med uppvärmningen, den tar ungefär fem minuter. Spotify-knappen öppnar låten i Spotify, och den här sidan ligger kvar där du var.</p>
 <div class="ctl">
 <button id="stop" class="sec">■ Stopp</button>
-<label>Tempo <select id="tempo"><option value="60">60 (långsamt)</option><option value="80" selected>80</option><option value="100">100</option><option value="120">120</option></select></label>
+<div class="tempo"><span>Tempo</span><button type="button" class="sec tb" id="tdn" aria-label="Långsammare">−</button><input type="range" id="tempo" min="40" max="200" step="5" value="80" aria-label="Tempo i slag per minut"><button type="button" class="sec tb" id="tup" aria-label="Snabbare">+</button><output id="tval">80</output></div>
 <label>Klang som <select id="inst"><option value="-9">altsax</option><option value="-14">tenorsax</option><option value="-2">sopransax</option><option value="-21">barytonsax</option></select></label>
 <label><input type="checkbox" id="names" checked> Notnamn</label>
 <label><input type="checkbox" id="follow" checked> Följ med (autoscroll)</label>
@@ -125,7 +126,7 @@ button.live{background:var(--hot)!important;border-color:var(--hot)!important;co
 <section class="band" style="background:var(--tint)"><div class="in two">
 <div>
 <h2>Så övar du låten</h2>
-<p>Börja med att bara greppa tonerna utan att blåsa, takt för takt, medan du säger notnamnen högt. Spela sedan rad 1 långsamt (tempo 60) tills den sitter, och fortsätt med nästa rad.</p>
+<p>Börja med att bara greppa tonerna utan att blåsa, takt för takt, medan du säger notnamnen högt. Spela sedan rad 1 långsamt (tempo 60) tills den sitter, och fortsätt med nästa rad. Öka sedan tempot i små steg med plus-knappen. Inspelningarna på Spotify går ofta i 110–140.</p>
 <p>Rad 1, 2 och 4 är nästan likadana. Bara slutet skiljer: rad 1 slutar på A, rad 2 och 4 slutar på G.</p>
 </div>
 <div>
@@ -228,7 +229,8 @@ let playing='';
 function btns(){document.querySelectorAll('[data-play]').forEach(bt=>{const on=bt.dataset.play===playing;bt.textContent=on?'■ Stopp':bt.dataset.label;bt.classList.toggle('live',on)})}
 function stop(){timers.forEach(clearTimeout);timers=[];oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];cur='';lastSys=null;mark('');playing='';btns();$('cnt').hidden=true}
 function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=acc?1760:1320;g.gain.setValueAtTime(acc?.22:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.07);oscs.push(o)}
-function play(pc){stop();if(!audio())return;playing=pc;btns();
+async function play(pc){stop();if(!audio())return;playing=pc;btns();
+ try{await ac.resume()}catch(e){}if(playing!==pc)return;
  const b=60/+$('tempo').value,t0=ac.currentTime+.15,cnt=$('cnt'),first=document.querySelector(`[data-score="${pc}"] .sys`);
  if($('follow').checked&&first){lastSys=first;first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
  for(let i=0;i<4;i++){click(t0+i*b,i===0);timers.push(setTimeout(()=>{cnt.hidden=false;cnt.textContent=i+1;cnt.classList.remove('pulse');void cnt.offsetWidth;cnt.classList.add('pulse')},(i*b+.15)*1000))}
@@ -236,6 +238,9 @@ function play(pc){stop();if(!audio())return;playing=pc;btns();
  ALL[pc].forEach(n=>{const k=pc+':'+n.i;tone(F[n.p][2],t0+t,n.d*b*.92);timers.push(setTimeout(()=>{cur=k;mark(k);follow(k)},(t+.15)*1000));t+=n.d*b});
  timers.push(setTimeout(()=>{cur='';mark('');playing='';btns()},(t+.4)*1000))}
 document.querySelectorAll('[data-play]').forEach(bt=>{bt.dataset.label=bt.textContent;bt.onclick=()=>playing===bt.dataset.play?stop():play(bt.dataset.play)});
+const TK='saxTempo',tset=v=>{v=Math.max(40,Math.min(200,Math.round(v/5)*5));$('tempo').value=v;$('tval').textContent=v+' bpm';try{localStorage.setItem(TK,v)}catch(e){}};
+try{tset(+localStorage.getItem(TK)||80)}catch(e){tset(80)}
+$('tempo').oninput=()=>tset(+$('tempo').value);$('tdn').onclick=()=>tset(+$('tempo').value-5);$('tup').onclick=()=>tset(+$('tempo').value+5);
 $('stop').onclick=stop;
 $('names').onchange=draw;
 document.addEventListener('click',ev=>{const g=ev.target.closest('.n');if(!g||!audio())return;const [pc,i]=g.dataset.k.split(':'),n=ALL[pc][+i];tone(F[n.p][2],ac.currentTime+.02,.8);cur=g.dataset.k;mark(cur)});
