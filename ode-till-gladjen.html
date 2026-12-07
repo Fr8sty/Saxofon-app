@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ode till glädjen, saxofon</title>
+<meta name="theme-color" content="#d9a536">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saxofon">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday practice: a sheet you put on the music stand
+   IDEA a beginner's method-book page: printed staff, fingering chart under every note
+   PICTURE the full melody, four lines of music, each note with its fingering drawn below it
+   COLOUR brass band on top, ink on white paper, red for the note being played
+   TYPE Archivo 800 + Archivo, Noto Music for the clef
+   LAYOUT title band with controls, then the score full width; phone: two bars a line */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15120c);--paper:light-dark(#ffffff,#1d1910);--ink:light-dark(#17140e,#f2ead9);--mute:light-dark(#5d5545,#b9ad94);--line:light-dark(#d8cfbd,#4a4231);--brass:#d9a536;--hot:light-dark(#cf2f25,#ff6a55);--tint:light-dark(#fbf3df,#262014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:24px;margin-bottom:8px}
+p{margin:0 0 10px;max-width:68ch}
+.top{background:var(--brass);color:#17140e}
+.top p{color:#2c2414;font-size:17px;margin-top:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px}
+.ctl label{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+select{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1.5px solid #17140e;background:#fff;color:#17140e;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#17140e}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid #17140e;background:#17140e;color:#fff;cursor:pointer}
+button.sec{background:transparent;color:#17140e}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.score{display:grid;gap:6px}
+.ex{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.exh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
+h3{font-size:19px;font-weight:800;margin:0}
+.exh button{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sys{position:relative;height:300px}
+.sys>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font-family:Archivo,sans-serif}
+.n.on .hd,.n.on .st{fill:var(--hot);stroke:var(--hot)}
+.n.on text{fill:var(--hot)}
+.n.on .hd[fill=none]{fill:none}
+.n{cursor:pointer}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.tip{background:var(--tint);border-radius:12px;padding:14px 16px}
+.tip p:last-child{margin:0}
+.key{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:15px;color:var(--mute)}
+.key svg{width:40px;height:auto}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.sys{height:270px}}
+.cnt{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;background:var(--brass);color:#17140e;display:grid;place-items:center;font-size:84px;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9;pointer-events:none}
+.cnt[hidden]{display:none}
+button.live{background:var(--hot)!important;border-color:var(--hot)!important;color:#fff!important}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pl .35s ease-out}@keyframes pl{from{transform:translate(-50%,-50%) scale(1.25)}to{transform:translate(-50%,-50%) scale(1)}}}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px;color:#17140e;font-weight:600;text-decoration:none}.back:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="cnt" id="cnt" hidden aria-live="assertive"></div>
+<header class="band top"><div class="in">
+<a class="back" href="./">← Meny</a>
+<h1>Ode till glädjen</h1>
+<p>Ludwig van Beethoven, ur nionde symfonin. Skriven i G-dur för saxofon, med greppet under varje not. Bara sex olika toner: låga D, G, A, B, C och höga D (med oktavklaffen). Börja med uppvärmningen, den tar ungefär fem minuter.</p>
+<div class="ctl">
+<button id="stop" class="sec">■ Stopp</button>
+<label>Tempo <select id="tempo"><option value="60">60 (långsamt)</option><option value="80" selected>80</option><option value="100">100</option><option value="120">120</option></select></label>
+<label>Klang som <select id="inst"><option value="-9">altsax</option><option value="-14">tenorsax</option><option value="-2">sopransax</option><option value="-21">barytonsax</option></select></label>
+<label><input type="checkbox" id="names" checked> Notnamn</label>
+<label><input type="checkbox" id="follow" checked> Följ med (autoscroll)</label>
+</div>
+</div></header>
+
+<section class="band" id="warm" style="padding-top:20px"><div class="in">
+<h2>Uppvärmning, cirka 5 minuter</h2>
+<p>Ta några djupa andetag ner i magen först. Kolla att rörbladet sitter rakt och att du biter lätt, med underläppen över de nedre tänderna och mungiporna stängda runt munstycket.</p>
+<div class="ex"><div class="exh"><h3>1. Långa toner</h3><button data-play="w1">▶ Spela</button></div>
+<p>Håll varje ton i fyra slag med jämn, stadig luft. Lyssna efter en rund ton som inte darrar. Gör hela raden två gånger.</p>
+<div class="score" data-score="w1"></div></div>
+<div class="ex"><div class="exh"><h3>2. Tungstöt</h3><button data-play="w2">▶ Spela</button></div>
+<p>Säg ”tu” med tungan mot rörbladet på varje not, utan att stoppa luften mellan tonerna. Fyra slag per ton.</p>
+<div class="score" data-score="w2"></div></div>
+<div class="ex"><div class="exh"><h3>3. Upp och ner</h3><button data-play="w3">▶ Spela</button></div>
+<p>De fem tonerna G till höga D, upp och ner. Det är samma toner som i låten, och sista takten landar på G. Ta det långsamt så att fingrarna byter samtidigt.</p>
+<div class="score" data-score="w3"></div></div>
+</div></section>
+
+<main class="band" style="padding-top:8px"><div class="in">
+<div class="exh"><h2 style="margin:0">Ode till glädjen</h2><button data-play="ode">▶ Spela melodin</button></div>
+<div class="score" data-score="ode"></div>
+<div class="key" style="margin-top:8px"><span>Varje uppspelning börjar med fyra inräkningsslag. Klicka på en not för att höra den.</span><span>Fyllt hål = tryck ner. Röd oval = oktavklaffen, som du bara behöver till höga D.</span></div>
+</div></main>
+
+<section class="band" style="background:var(--tint)"><div class="in two">
+<div>
+<h2>Så övar du låten</h2>
+<p>Börja med att bara greppa tonerna utan att blåsa, takt för takt, medan du säger notnamnen högt. Spela sedan rad 1 långsamt (tempo 60) tills den sitter, och fortsätt med nästa rad.</p>
+<p>Rad 1, 2 och 4 är nästan likadana. Bara slutet skiljer: rad 1 slutar på A, rad 2 och 4 slutar på G.</p>
+</div>
+<div>
+<h2>Det nya i rytmen</h2>
+<div class="tip">
+<p><b>Punkterad fjärdedel + åttondel</b> (slutet av rad 1, 2 och 4): räkna ”ett-och-två och”. Den punkterade noten håller i ett och ett halvt slag, åttondelen kommer på ”och”.</p>
+<p><b>Två åttondelar ihop</b> (rad 3): B och C delar på ett slag, ”två-och”.</p>
+<p><b>Låga D</b> i slutet av rad 3 tar hela handen: alla sex fingrar nere.</p>
+</div>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const F={'-1':['D','123|456',62],2:['G','123|',67],3:['A','12|',69],4:['B','1|',71],5:['C','2|',72],6:['D','o123|456',74]};
+// p = position (E4 = 0), d = duration in beats; bm = beam start/end
+const q=p=>({p,d:1}),h=p=>({p,d:2}),qd=p=>({p,d:1.5}),e=(p,bm)=>({p,d:.5,bm});
+const BARS=[
+ [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(4),e(3),h(3)],
+ [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(3),e(2),h(2)],
+ [q(3),q(3),q(4),q(2)],[q(3),e(4,'s'),e(5,'e'),q(4),q(2)],[q(3),e(4,'s'),e(5,'e'),q(4),q(3)],[q(2),q(3),h(-1)],
+ [q(4),q(4),q(5),q(6)],[q(6),q(5),q(4),q(3)],[q(2),q(2),q(3),q(4)],[qd(3),e(2),h(2)]
+];
+const PIECES={
+ w1:[[{p:2,d:4}],[{p:3,d:4}],[{p:4,d:4}],[{p:5,d:4}]],
+ w2:[[q(2),q(2),q(2),q(2)],[q(3),q(3),q(3),q(3)],[q(4),q(4),q(4),q(4)],[q(5),q(5),q(5),q(5)]],
+ w3:[[q(2),q(3),q(4),q(5)],[q(6),q(5),q(4),q(3)],[q(2),q(3),q(4),q(3)],[{p:2,d:4}]],
+ ode:BARS};
+const ALL={};for(const k in PIECES){ALL[k]=[];PIECES[k].forEach((b,bi)=>b.forEach(n=>{n.bar=bi;n.pc=k;n.i=ALL[k].length;ALL[k].push(n)}))}
+function dia(f,x,y,w){
+ const [L,R]=f.split('|'),oct=L.includes('o'),on=(s,d)=>s.includes(d);
+ const k=(cx,cy,a)=>`<circle cx="${cx}" cy="${cy}" r="12" fill="${a?'var(--ink)':'none'}" stroke="var(--ink)" stroke-width="2.4"/>`;
+ let g=`<ellipse cx="14" cy="28" rx="8" ry="12" fill="${oct?'var(--hot)':'none'}" stroke="${oct?'var(--hot)':'var(--mute)'}" stroke-width="2"/>`;
+ g+=k(46,28,on(L,'1'))+k(46,62,on(L,'2'))+k(46,96,on(L,'3'));
+ g+=`<line x1="26" x2="66" y1="124" y2="124" stroke="var(--mute)" stroke-width="2.4" stroke-dasharray="3 4"/>`;
+ g+=k(46,148,on(R,'4'))+k(46,182,on(R,'5'))+k(46,216,on(R,'6'));
+ return `<svg x="${x-w/2}" y="${y}" width="${w}" height="${w*240/84}" viewBox="0 0 84 240">${g}</svg>`}
+
+function line(bars,first,W,H,last){
+ const s=9,y=p=>40+(8-p)*s/2,top=y(8),bot=y(0);
+ const left=first?92:54,bw=(W-left-4)/bars.length,names=$('names').checked,dy=bot+(names?44:22),dw=Math.min(40,bw/5);
+ let g='';
+ for(let p=0;p<=8;p+=2)g+=`<line x1="0" x2="${W-4}" y1="${y(p)}" y2="${y(p)}" stroke="currentColor" stroke-width="1.1" opacity=".75"/>`;
+ g+=`<text x="2" y="${y(2)+s*.55}" font-size="${s*4.4}" style="font-family:'Noto Music',serif" fill="currentColor">𝄞</text>`;
+ if(first)g+=`<text x="62" y="${y(4)-1}" font-size="22" font-weight="800" text-anchor="middle" fill="currentColor">4</text><text x="62" y="${y(0)-1}" font-size="22" font-weight="800" text-anchor="middle" fill="currentColor">4</text>`;
+ g+=`<text x="${left}" y="${top-14}" font-size="13" fill="var(--mute)">Takt ${bars[0][0].bar+1}</text>`;
+ bars.forEach((b,bi)=>{
+  const bx=left+bi*bw,sl=bw/b.length;
+  g+=`<line x1="${bx+bw}" x2="${bx+bw}" y1="${top}" y2="${bot}" stroke="currentColor" stroke-width="${b[0].bar===last?4:1.3}"/>`;
+  let beam=null;
+  b.forEach((n,ni)=>{
+   const x=bx+sl*(ni+.5),cy=y(n.p),[nm,f]=F[n.p],up=n.p<4,hol=n.d>=2;
+   const sx=up?x+s*.6:x-s*.6,se=up?cy-s*3.4:cy+s*3.4;
+   let t=`<g class="n" data-k="${n.pc}:${n.i}"><rect x="${x-sl/2}" y="0" width="${sl}" height="${H}" fill="transparent"/>`;
+   t+=`<ellipse class="hd" cx="${x}" cy="${cy}" rx="${s*.68}" ry="${s*.46}" fill="${hol?'none':'currentColor'}" stroke="currentColor" stroke-width="${hol?s*.18:1}" transform="rotate(-25 ${x} ${cy})"/>`;
+   if(n.d<4)t+=`<line class="st" x1="${sx}" x2="${sx}" y1="${cy}" y2="${se}" stroke="currentColor" stroke-width="1.5"/>`;
+   if(n.d===1.5)t+=`<circle class="hd" cx="${x+s*1.2}" cy="${n.p%2?cy:cy-s*.5}" r="2.2" fill="currentColor"/>`;
+   if(n.d===.5&&!n.bm)t+=`<path class="st" d="M${sx} ${se} q ${s*.2} ${s*1.1} ${s*1.1} ${s*1.6} q ${s*.4} ${s*.6} ${s*.05} ${s*1.4}" fill="none" stroke="currentColor" stroke-width="2.2"/>`;
+   if(n.bm==='s')beam={x:sx,y:se};
+   if(n.bm==='e'&&beam){const by=Math.max(beam.y,se);g+=`<line x1="${beam.x}" x2="${sx}" y1="${by}" y2="${by}" stroke="currentColor" stroke-width="${s*.5}"/>`;t=t.replace(`y2="${se}"`,`y2="${by}"`);beam.fix=by}
+   if(names)t+=`<text x="${x}" y="${bot+30}" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${nm}</text>`;
+   t+=dia(f,x,dy,dw)+'</g>';
+   g+=t;
+  });
+  if(beam&&beam.fix)g=g.replace(new RegExp(`x1="${beam.x}" x2="${beam.x}" y1="([0-9.]+)" y2="${beam.y}"`),(m,a)=>`x1="${beam.x}" x2="${beam.x}" y1="${a}" y2="${beam.fix}"`);
+ });
+ return g}
+
+function draw(){
+ document.querySelectorAll('[data-score]').forEach(sc=>{
+  const W=sc.clientWidth;if(!W)return;const bars=PIECES[sc.dataset.score],last=bars.length-1;
+  const per=W<640?2:4,rows=[];for(let i=0;i<bars.length;i+=per)rows.push(bars.slice(i,i+per));
+  const dw=Math.min(40,(W-60)/per/5),H=Math.round(9*4+40+($('names').checked?44:22)+dw*240/84+26);
+  sc.innerHTML=rows.map(()=>`<div class="sys" style="height:${H}px"><svg></svg></div>`).join('');
+  sc.querySelectorAll('svg').forEach((sv,i)=>{sv.innerHTML=line(rows[i],i===0,W,H,last)});
+ });
+ mark(cur);
+}
+let cur='',lastSys=null;
+function mark(k){document.querySelectorAll('.n').forEach(n=>n.classList.toggle('on',n.dataset.k===k))}
+function follow(k){if(!$('follow').checked)return;const el=document.querySelector(`.n[data-k="${k}"]`);const sy=el&&el.closest('.sys');
+ if(sy&&sy!==lastSys){lastSys=sy;sy.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}}
+
+let ac=null,timers=[],oscs=[];
+function tone(m,t,len){
+ const fq=440*2**((m+(+$('inst').value)-69)/12),o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();
+ o.type='sawtooth';o2.type='triangle';o.frequency.value=fq;o2.frequency.value=fq;lp.type='lowpass';lp.frequency.value=Math.min(fq*4,3500);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.04);g.gain.setValueAtTime(.13,t+Math.max(.05,len-.08));g.gain.linearRampToValueAtTime(0,t+len);
+ o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+len+.05);o2.stop(t+len+.05);oscs.push(o,o2)}
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();return true}catch(e){return false}}
+let playing='';
+function btns(){document.querySelectorAll('[data-play]').forEach(bt=>{const on=bt.dataset.play===playing;bt.textContent=on?'■ Stopp':bt.dataset.label;bt.classList.toggle('live',on)})}
+function stop(){timers.forEach(clearTimeout);timers=[];oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];cur='';lastSys=null;mark('');playing='';btns();$('cnt').hidden=true}
+function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=acc?1760:1320;g.gain.setValueAtTime(acc?.22:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.07);oscs.push(o)}
+function play(pc){stop();if(!audio())return;playing=pc;btns();
+ const b=60/+$('tempo').value,t0=ac.currentTime+.15,cnt=$('cnt'),first=document.querySelector(`[data-score="${pc}"] .sys`);
+ if($('follow').checked&&first){lastSys=first;first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
+ for(let i=0;i<4;i++){click(t0+i*b,i===0);timers.push(setTimeout(()=>{cnt.hidden=false;cnt.textContent=i+1;cnt.classList.remove('pulse');void cnt.offsetWidth;cnt.classList.add('pulse')},(i*b+.15)*1000))}
+ const s0=4*b;timers.push(setTimeout(()=>{cnt.hidden=true},(s0+.15)*1000));let t=s0;
+ ALL[pc].forEach(n=>{const k=pc+':'+n.i;tone(F[n.p][2],t0+t,n.d*b*.92);timers.push(setTimeout(()=>{cur=k;mark(k);follow(k)},(t+.15)*1000));t+=n.d*b});
+ timers.push(setTimeout(()=>{cur='';mark('');playing='';btns()},(t+.4)*1000))}
+document.querySelectorAll('[data-play]').forEach(bt=>{bt.dataset.label=bt.textContent;bt.onclick=()=>playing===bt.dataset.play?stop():play(bt.dataset.play)});
+$('stop').onclick=stop;
+$('names').onchange=draw;
+document.addEventListener('click',ev=>{const g=ev.target.closest('.n');if(!g||!audio())return;const [pc,i]=g.dataset.k.split(':'),n=ALL[pc][+i];tone(F[n.p][2],ac.currentTime+.02,.8);cur=g.dataset.k;mark(cur)});
+const ro=new ResizeObserver(draw);document.querySelectorAll('[data-score]').forEach(e=>ro.observe(e));
+if(document.fonts)document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>

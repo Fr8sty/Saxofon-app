@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saxofon</title>
+<meta name="theme-color" content="#d9a536">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saxofon">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15120c);--paper:light-dark(#ffffff,#1d1910);--ink:light-dark(#17140e,#f2ead9);--mute:light-dark(#5d5545,#b9ad94);--line:light-dark(#d8cfbd,#4a4231);--brass:#d9a536;--hot:light-dark(#cf2f25,#ff6a55);--tint:light-dark(#fbf3df,#262014)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.in{max-width:900px;margin:0 auto}
+.top{background:var(--brass);color:#17140e}
+h1{font-size:clamp(36px,7vw,56px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:0}
+.top p{margin:10px 0 0;color:#2c2414;font-size:17px;max-width:52ch}
+h2{font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:8px 0 10px}
+.list{display:grid;gap:10px;margin-bottom:24px}
+a.item,div.item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);text-decoration:none;min-height:72px}
+a.item:active{background:var(--tint)}
+a.item:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.ic{width:52px;height:52px;border-radius:12px;background:var(--brass);color:#17140e;display:grid;place-items:center;font-size:28px;font-family:'Noto Music',Archivo,serif;line-height:1}
+.item b{display:block;font-size:19px;font-weight:800;line-height:1.2}
+.item .t span{display:block;color:var(--mute);font-size:15px;line-height:1.35;margin-top:2px}
+.arr{font-size:22px;color:var(--mute)}
+div.item{opacity:.55}
+div.item .ic{background:var(--tint);color:var(--mute)}
+.soon{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--mute);white-space:nowrap}
+.foot{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<h1>Saxofon</h1>
+<p>Öva notläsning, spela låtar med greppet under varje not och värm upp i lugn takt.</p>
+</div></header>
+
+<main class="band"><div class="in">
+<h2>Lär dig</h2>
+<div class="list">
+<a class="item" href="notlasning.html"><span class="ic">𝄞</span><span class="t"><b>Notläsning</b><span>Notnamn, grepp, notvärden och quiz</span></span><span class="arr">›</span></a>
+</div>
+
+<h2>Låtar</h2>
+<div class="list">
+<a class="item" href="ode-till-gladjen.html"><span class="ic">♪</span><span class="t"><b>Ode till glädjen</b><span>Beethoven · G-dur · uppvärmning ingår</span></span><span class="arr">›</span></a>
+</div>
+
+<h2>Verktyg</h2>
+<div class="list">
+<div class="item"><span class="ic">♩</span><span class="t"><b>Metronom</b><span>Tempo, taktart och betonad etta</span></span><span class="soon">Kommer snart</span></div>
+<div class="item"><span class="ic">♮</span><span class="t"><b>Stämapparat</b><span>Lyssnar via mikrofonen och visar tonen</span></span><span class="soon">Kommer snart</span></div>
+<div class="item"><span class="ic">★</span><span class="t"><b>Framsteg</b><span>Övningstid, quizresultat och klarade låtar</span></span><span class="soon">Kommer snart</span></div>
+</div>
+
+<p class="foot">Lägg appen på hemskärmen: öppna sidan i Safari, tryck på dela-knappen och välj ”Lägg till på hemskärmen”. Efter första öppningen fungerar den utan nät.</p>
+</div></main>
+</body>
+</html>
