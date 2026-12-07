@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stämapparat</title>
+<meta name="theme-color" content="#d9a536">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saxofon">
+<script src="app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tool.css">
+<style>
+.note{text-align:center;font-size:clamp(90px,30vw,150px);font-weight:800;line-height:1;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.note small{font-size:.32em;color:var(--mute);font-weight:600}
+.state{text-align:center;font-weight:800;font-size:20px;min-height:30px}
+.state.ok{color:var(--ok)}.state.lo,.state.hi{color:var(--hot)}
+.meter{position:relative;height:56px;margin:14px 4px 4px}
+.meter .scale{position:absolute;inset:22px 0 auto;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--hot) 0 30%,var(--line) 30% 44%,var(--ok) 44% 56%,var(--line) 56% 70%,var(--hot) 70%);opacity:.55}
+.meter .mid{position:absolute;left:50%;top:10px;bottom:10px;width:2px;background:var(--ink);transform:translateX(-1px)}
+.meter .nd{position:absolute;left:50%;top:4px;width:6px;height:48px;border-radius:3px;background:var(--ink);transform:translateX(-3px);transition:left .12s linear}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.info{text-align:center;color:var(--mute);font-size:15px;margin-top:8px;font-variant-numeric:tabular-nums}
+.go{width:100%;min-height:60px;font-size:20px;margin-top:14px}
+.hold{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.hold b{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<a class="back" href="./">← Meny</a>
+<h1>Stämapparat</h1>
+<p>Spela en ton så visar appen vilken not det är och om du ligger för lågt eller för högt. Notnamnen är skrivna toner för din saxofon.</p>
+</div></header>
+
+<main class="band"><div class="in stack">
+<div class="card">
+<div class="note" id="nt">–</div>
+<div class="state" id="st">Tryck på Starta och spela en lång ton</div>
+<div class="meter" aria-hidden="true"><div class="scale"></div><div class="mid"></div><div class="nd" id="nd"></div></div>
+<div class="ticks"><span>−50</span><span>−25</span><span>0</span><span>+25</span><span>+50 cent</span></div>
+<div class="info" id="inf">&nbsp;</div>
+<button class="go pri" id="go">🎤 Starta</button>
+</div>
+
+<div class="card hold">
+<b id="hs">0,0 s</b>
+<div><div style="font-weight:600">Håll tonen stilla</div><div class="mute" style="margin-bottom:6px">Sekunder i rad inom ±10 cent. Bästa idag: <span id="hb">0,0</span> s</div><div class="bar"><i id="hbar"></i></div></div>
+</div>
+
+<div class="card stack">
+<div class="row">
+<label>Saxofon <select id="inst"><option value="-9">altsax (E♭)</option><option value="-14">tenorsax (B♭)</option><option value="-2">sopransax (B♭)</option><option value="-21">barytonsax (E♭)</option></select></label>
+<label>A = <select id="a4"><option>438</option><option>439</option><option selected>440</option><option>441</option><option>442</option><option>443</option></select> Hz</label>
+</div>
+<div class="row"><label>Referenston <select id="ref"></select></label><button id="rp">▶ Spela</button></div>
+<p class="mute" style="margin:0">Stäm på ditt skrivna G eller C och dra ut eller tryck in munstycket på halsen: för lågt, tryck in; för högt, dra ut. Stäm efter att du har spelat ett par minuter, när saxen är varm.</p>
+</div>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NM=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'];
+const name=m=>NM[((m%12)+12)%12];
+const oct=m=>Math.floor(m/12)-1;
+const inst=()=>+$('inst').value, a4=()=>+$('a4').value;
+// referenstoner: skrivna toner låga D till höga D
+for(let m=62;m<=86;m++){const o=document.createElement('option');o.value=m;o.textContent=name(m)+(m>=74?' (övre)':'');if(m===67)o.selected=true;$('ref').appendChild(o)}
+
+let ac,an,src,stream,buf,raf,on=false,hist=[],held=0,lastT=0,best=0;
+const BK='saxHold-'+Sax.day();try{best=+localStorage.getItem(BK)||0}catch(e){}
+const fmt=v=>v.toFixed(1).replace('.',',');$('hb').textContent=fmt(best);
+
+function pitch(b,sr){
+ let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/b.length);if(rms<.012)return -1;
+ // klipp bort tystnad i kanterna
+ let r1=0,r2=b.length-1;const th=.2*Math.max(...b.map(Math.abs));
+ for(let i=0;i<b.length/2;i++)if(Math.abs(b[i])>th){r1=i;break}
+ for(let i=1;i<b.length/2;i++)if(Math.abs(b[b.length-i])>th){r2=b.length-i;break}
+ const x=b.slice(r1,r2),n=x.length,c=new Float32Array(n);
+ const maxLag=Math.min(n-1,Math.floor(sr/45)),minLag=Math.floor(sr/1400);
+ for(let l=minLag;l<maxLag;l++){let s=0;for(let i=0;i<n-l;i++)s+=x[i]*x[i+l];c[l]=s}
+ let d=minLag;while(d<maxLag-1&&c[d]>c[d+1])d++;
+ let mv=-1,mp=-1;for(let i=d;i<maxLag;i++)if(c[i]>mv){mv=c[i];mp=i}
+ if(mp<1)return -1;
+ const y1=c[mp-1],y2=c[mp],y3=c[mp+1]||y2,a=(y1+y3-2*y2)/2,bb=(y3-y1)/2;
+ const T=a?mp-bb/(2*a):mp;return sr/T}
+
+function loop(){
+ an.getFloatTimeDomainData(buf);const f=pitch(Array.from(buf),ac.sampleRate),now=performance.now(),dt=(now-lastT)/1000;lastT=now;
+ if(f>0){hist.push(f);if(hist.length>5)hist.shift()}else hist=[];
+ if(hist.length>=3){
+  const fs=[...hist].sort((a,b)=>a-b)[Math.floor(hist.length/2)];
+  const mc=69+12*Math.log2(fs/a4()),m=Math.round(mc),cents=Math.round((mc-m)*100);
+  const w=m-inst();
+  $('nt').innerHTML=name(w)+`<small>${oct(w)}</small>`;
+  $('nd').style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
+  const ok=Math.abs(cents)<=8;$('st').className='state '+(ok?'ok':cents<0?'lo':'hi');
+  $('st').textContent=ok?'Stämmer ✓':cents<0?`För lågt, ${-cents} cent`:`För högt, ${cents} cent`;
+  $('inf').textContent=`Klingande ${name(m)}${oct(m)} · ${fs.toFixed(1).replace('.',',')} Hz`;
+  if(Math.abs(cents)<=10&&(held===0||m===hold.m)){held+=dt;hold.m=m}else{held=Math.abs(cents)<=10?dt:0;hold.m=m}
+ }else{held=0;$('st').className='state';$('st').textContent='Lyssnar…';$('nd').style.left='50%'}
+ if(held>best){best=held;try{localStorage.setItem(BK,best)}catch(e){};$('hb').textContent=fmt(best)}
+ $('hs').textContent=fmt(held)+' s';$('hbar').style.width=Math.min(100,held/20*100)+'%';
+ raf=requestAnimationFrame(loop)}
+const hold={m:0};
+
+async function start(){
+ try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ catch(e){$('st').textContent='Appen fick inte använda mikrofonen. Tillåt den i Inställningar och försök igen.';return}
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+ src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=4096;buf=new Float32Array(an.fftSize);src.connect(an);
+ on=true;lastT=performance.now();$('go').textContent='■ Stoppa';$('go').classList.add('live');$('st').textContent='Lyssnar…';Sax.busy(true);loop()}
+function stop(){on=false;cancelAnimationFrame(raf);try{src&&src.disconnect();stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ $('go').textContent='🎤 Starta';$('go').classList.remove('live');$('st').className='state';$('st').textContent='Pausad';Sax.busy(false)}
+$('go').onclick=()=>on?stop():start();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)stop()});
+
+let refOsc=null;
+$('rp').onclick=async()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+ if(refOsc){refOsc.stop();refOsc=null;$('rp').textContent='▶ Spela';return}
+ const m=+$('ref').value+inst(),f=a4()*2**((m-69)/12),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.05);o.connect(g);g.connect(ac.destination);o.start();
+ refOsc=o;$('rp').textContent='■ Stoppa';o.onended=()=>{if(refOsc===o){refOsc=null;$('rp').textContent='▶ Spela'}};o.stop(t+4)};
+}
+</script>
+</body>
+</html>

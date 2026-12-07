@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Saxofon">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js" defer></script>
+<script src="app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -37,12 +37,15 @@ div.item{opacity:.55}
 div.item .ic{background:var(--tint);color:var(--mute)}
 .soon{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--mute);white-space:nowrap}
 .foot{color:var(--mute);font-size:14px}
+.lv{font-style:normal;font-size:12px;font-weight:700;background:var(--hot);color:#fff;border-radius:99px;padding:2px 8px;vertical-align:middle;margin-left:4px}
+.chip{display:inline-flex;gap:14px;flex-wrap:wrap;margin-top:14px;background:rgba(255,255,255,.55);border-radius:12px;padding:8px 14px;font-weight:600;color:#17140e;text-decoration:none}
 </style>
 </head>
 <body>
 <header class="band top"><div class="in">
 <h1>Saxofon</h1>
 <p>Öva notläsning, spela låtar med greppet under varje not och värm upp i lugn takt.</p>
+<a class="chip" href="framsteg.html" id="chip"></a>
 </div></header>
 
 <main class="band"><div class="in">
@@ -53,20 +56,26 @@ div.item .ic{background:var(--tint);color:var(--mute)}
 
 <h2>Låtar</h2>
 <div class="list">
-<a class="item" href="latar.html#warm"><span class="ic">♩</span><span class="t"><b>Uppvärmning</b><span>Långa toner, tungstöt, upp och ner · 5 min</span></span><span class="arr">›</span></a>
+<a class="item" href="latar.html#warm"><span class="ic">♩</span><span class="t"><b>Uppvärmning</b><span>Långa toner, tungstöt, skalor · 5–10 min</span></span><span class="arr">›</span></a>
 <a class="item" href="latar.html#ode"><span class="ic">♪</span><span class="t"><b>Ode till glädjen</b><span>Beethoven · sex toner</span></span><span class="arr">›</span></a>
 <a class="item" href="latar.html#blinka"><span class="ic">♪</span><span class="t"><b>Blinka lilla stjärna</b><span>Traditionell · fjärdedelar och halvnoter</span></span><span class="arr">›</span></a>
 <a class="item" href="latar.html#bjaller"><span class="ic">♪</span><span class="t"><b>Bjällerklang</b><span>Refrängen · mest B</span></span><span class="arr">›</span></a>
+<a class="item" href="latar.html#grace"><span class="ic">♪</span><span class="t"><b>Amazing Grace <em class="lv">Nivå 2</em></b><span>3/4-takt, upptakt, låga E</span></span><span class="arr">›</span></a>
+<a class="item" href="latar.html#saints"><span class="ic">♪</span><span class="t"><b>When the Saints <em class="lv">Nivå 2</em></b><span>Pauser och helnoter</span></span><span class="arr">›</span></a>
 </div>
 
 <h2>Verktyg</h2>
 <div class="list">
-<div class="item"><span class="ic">♩</span><span class="t"><b>Metronom</b><span>Tempo, taktart och betonad etta</span></span><span class="soon">Kommer snart</span></div>
-<div class="item"><span class="ic">♮</span><span class="t"><b>Stämapparat</b><span>Lyssnar via mikrofonen och visar tonen</span></span><span class="soon">Kommer snart</span></div>
-<div class="item"><span class="ic">★</span><span class="t"><b>Framsteg</b><span>Övningstid, quizresultat och klarade låtar</span></span><span class="soon">Kommer snart</span></div>
+<a class="item" href="metronom.html"><span class="ic">♩</span><span class="t"><b>Metronom</b><span>Taktart, tap tempo och tempotrappa</span></span><span class="arr">›</span></a>
+<a class="item" href="stamapparat.html"><span class="ic">♮</span><span class="t"><b>Stämapparat</b><span>Lyssnar via mikrofonen och visar tonen</span></span><span class="arr">›</span></a>
+<a class="item" href="framsteg.html"><span class="ic">★</span><span class="t"><b>Framsteg</b><span>Övningstid, dagsmål, streak och klarade låtar</span></span><span class="arr">›</span></a>
 </div>
 
 <p class="foot">Lägg appen på hemskärmen: öppna sidan i Safari, tryck på dela-knappen och välj ”Lägg till på hemskärmen”. Efter första öppningen fungerar den utan nät.</p>
 </div></main>
+<script>
+{const d=Sax.data(),m=Math.floor((d.days[Sax.day()]||0)/60),s=Sax.streak(d);
+document.getElementById('chip').textContent=`Idag ${m} av ${d.goal} min · ${s} ${s===1?'dag':'dagar'} i rad`}
+</script>
 </body>
 </html>

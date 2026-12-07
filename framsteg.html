@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Framsteg</title>
+<meta name="theme-color" content="#d9a536">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saxofon">
+<script src="app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tool.css">
+<style>
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:120px;height:120px}
+.big{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--paper)}
+.tile b{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--mute)}
+.chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:130px;margin-top:6px}
+.chart div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.chart i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--brass);min-height:2px}
+.chart i.g{background:var(--ok)}
+.chart span{font-size:11px;color:var(--mute)}
+.songs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.songs li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.songs li span{color:var(--mute);font-size:14px}
+.ok{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<a class="back" href="./">← Meny</a>
+<h1>Framsteg</h1>
+<p>Tiden räknas medan du använder appen: spelar låtar, kör metronomen, stämmer eller gör quiz.</p>
+</div></header>
+
+<main class="band"><div class="in stack">
+<div class="card today">
+<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+<div><div class="mute">Idag</div><div class="big" id="tm">0 min</div><div id="tg" class="mute"></div>
+<label class="mute" style="margin-top:6px">Dagsmål <select id="goal"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select> min</label></div>
+</div>
+
+<div class="tiles">
+<div class="tile"><b id="sk">0</b><span>dagar i rad</span></div>
+<div class="tile"><b id="wk">0</b><span>min senaste 7 dagarna</span></div>
+<div class="tile"><b id="tt">0</b><span>timmar totalt</span></div>
+</div>
+
+<div class="card"><h2>Senaste två veckorna</h2><div class="chart" id="ch"></div><p class="mute" style="margin:8px 0 0">Grönt = dagsmålet nått. En dag räknas i streaken från en minuts övning.</p></div>
+
+<div class="card"><h2>Låtar</h2><ul class="songs" id="sg"></ul></div>
+
+<div class="card"><h2>Rekord</h2><ul class="songs">
+<li>Bästa svit i notquizet <b id="qb">0</b></li>
+<li>Längst stilla ton idag (stämapparaten) <b id="hb">0 s</b></li>
+</ul></div>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SONGS=[['ode','Ode till glädjen'],['blinka','Blinka lilla stjärna'],['bjaller','Bjällerklang'],['grace','Amazing Grace'],['saints','When the Saints']];
+function draw(){
+ const d=Sax.data(),today=Sax.day(),sec=d.days[today]||0,goal=d.goal,min=Math.floor(sec/60);
+ $('goal').value=goal;$('tm').textContent=min+' min';
+ $('tg').textContent=min>=goal?'Dagsmålet är nått ✓':`${goal-min} min kvar till dagsmålet`;
+ $('arc').style.strokeDashoffset=314.16*(1-Math.min(1,sec/60/goal));
+ $('sk').textContent=Sax.streak(d);
+ let wk=0,cols='',max=1;const days=[];
+ for(let i=13;i>=0;i--){const t=new Date();t.setDate(t.getDate()-i);const k=Sax.day(t),v=(d.days[k]||0)/60;days.push([t,v]);if(v>max)max=v;if(i<7)wk+=v}
+ days.forEach(([t,v])=>{cols+=`<div title="${Math.round(v)} min"><i class="${v>=goal?'g':''}" style="height:${v/max*100}%"></i><span>${'sönmåntisonstorfrelör'.match(/.{3}/g)[t.getDay()].slice(0,2)}</span></div>`});
+ $('ch').innerHTML=cols;$('wk').textContent=Math.round(wk);
+ const tot=Object.values(d.days).reduce((a,b)=>a+b,0)/3600;$('tt').textContent=tot<10?tot.toFixed(1).replace('.',','):Math.round(tot);
+ $('sg').innerHTML=SONGS.map(([k,n])=>`<li>${n} ${d.done[k]?`<span class="ok">Klarad ${d.done[k].slice(5).split('-').reverse().map(Number).join('/')}</span>`:'<span>Inte än</span>'}</li>`).join('');
+ try{$('qb').textContent=+localStorage.getItem('saxBest')||0;$('hb').textContent=(+localStorage.getItem('saxHold-'+Sax.day())||0).toFixed(1).replace('.',',')+' s'}catch(e){}
+}
+$('goal').onchange=()=>{const d=Sax.data();d.goal=+$('goal').value;Sax.save(d);draw()};
+draw();setInterval(draw,10000);
+}
+</script>
+</body>
+</html>

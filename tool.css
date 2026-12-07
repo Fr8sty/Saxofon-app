@@ -1,0 +1,26 @@
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15120c);--paper:light-dark(#ffffff,#1d1910);--ink:light-dark(#17140e,#f2ead9);--mute:light-dark(#5d5545,#b9ad94);--line:light-dark(#d8cfbd,#4a4231);--brass:#d9a536;--hot:light-dark(#cf2f25,#ff6a55);--ok:light-dark(#1f7a3a,#6fd18b);--tint:light-dark(#fbf3df,#262014)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+.band{padding:clamp(22px,4vw,44px) max(5vw,16px)}
+.in{max-width:760px;margin:0 auto}
+.top{background:var(--brass);color:#17140e}
+.top p{margin:8px 0 0;color:#2c2414;font-size:17px;max-width:56ch}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px;color:#17140e;font-weight:600;text-decoration:none}
+h1{font-size:clamp(34px,7vw,52px);font-weight:800;line-height:1;letter-spacing:-.02em;margin:0}
+h2{font-size:22px;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
+p{margin:0 0 10px;max-width:64ch}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+button{font:inherit;font-weight:600;min-height:48px;padding:8px 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.pri{background:var(--ink);color:var(--bg)}
+button.live{background:var(--hot);border-color:var(--hot);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-width:56px;padding:8px 12px}
+.seg button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#17140e}
+select{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:48px}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
+label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.mute{color:var(--mute);font-size:15px}
+.stack{display:grid;gap:16px}

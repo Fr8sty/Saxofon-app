@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metronom</title>
+<meta name="theme-color" content="#d9a536">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saxofon">
+<script src="app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tool.css">
+<style>
+.bpm{display:flex;align-items:center;justify-content:center;gap:14px}
+.bpm output{font-size:clamp(72px,22vw,120px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:3ch;text-align:center}
+.bpm button{width:64px;height:64px;border-radius:50%;font-size:30px;padding:0}
+.it{text-align:center;color:var(--mute);font-weight:600;margin-top:-4px}
+.dots{display:flex;justify-content:center;gap:12px;margin:18px 0 6px;flex-wrap:wrap}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);transition:transform .05s}
+.dot.a{border-color:var(--ink)}
+.dot.on{background:var(--brass);border-color:var(--brass);transform:scale(1.2)}
+.dot.a.on{background:var(--hot);border-color:var(--hot)}
+.go{width:100%;min-height:64px;font-size:22px}
+.trap{display:grid;gap:10px}
+.trap .row label{font-weight:600}
+.small select{min-height:44px;padding:6px 8px}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<a class="back" href="./">← Meny</a>
+<h1>Metronom</h1>
+<p>Håll tempot jämnt. Ettan i varje takt låter högre och lyser rött.</p>
+</div></header>
+
+<main class="band"><div class="in stack">
+<div class="card">
+<div class="bpm"><button id="dn" aria-label="Långsammare">−</button><output id="bv">80</output><button id="up" aria-label="Snabbare">+</button></div>
+<div class="it" id="it">slag per minut · Andante</div>
+<input type="range" id="bpm" min="30" max="240" value="80" aria-label="Tempo">
+<div class="dots" id="dots"></div>
+<button class="go pri" id="go">▶ Starta</button>
+</div>
+
+<div class="card stack">
+<div><h2>Taktart</h2><div class="seg" id="ts" role="group" aria-label="Taktart">
+<button data-n="2" data-u="4" aria-pressed="false">2/4</button><button data-n="3" data-u="4" aria-pressed="false">3/4</button><button data-n="4" data-u="4" aria-pressed="true">4/4</button><button data-n="6" data-u="8" aria-pressed="false">6/8</button><button data-n="1" data-u="4" aria-pressed="false">Ingen etta</button>
+</div></div>
+<div><h2>Underdelning</h2><div class="seg" id="sub" role="group" aria-label="Underdelning">
+<button data-s="1" aria-pressed="true">♩ fjärdedelar</button><button data-s="2" aria-pressed="false">♫ åttondelar</button><button data-s="3" aria-pressed="false">trioler</button>
+</div></div>
+<div class="row"><button id="tap">Tappa tempot</button><span class="mute">Tryck i takt fyra gånger, så räknar appen ut tempot.</span></div>
+</div>
+
+<div class="card trap">
+<h2>Tempotrappa</h2>
+<p class="mute" style="margin:0">Börja långsamt och låt metronomen öka tempot av sig själv. Bra när ett stycke sitter i lågt tempo men inte i det riktiga.</p>
+<label><input type="checkbox" id="tr"> Öka tempot automatiskt</label>
+<div class="row small">
+<label>Öka med <select id="trs"><option>2</option><option selected>5</option><option>10</option></select></label>
+<label>var <select id="trb"><option>2</option><option selected>4</option><option>8</option></select> takt</label>
+<label>upp till <select id="trm"><option>100</option><option selected>120</option><option>140</option><option>160</option></select></label>
+</div>
+</div>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={bpm:80,n:4,u:4,sub:1,on:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('saxMet'))||{});S.on=false}catch(e){}
+const store=()=>{try{const {bpm,n,u,sub}=S;localStorage.setItem('saxMet',JSON.stringify({bpm,n,u,sub}))}catch(e){}};
+const IT=[[40,'Grave'],[60,'Largo'],[66,'Larghetto'],[76,'Adagio'],[108,'Andante'],[120,'Moderato'],[156,'Allegro'],[176,'Vivace'],[200,'Presto'],[999,'Prestissimo']];
+function setBpm(v){S.bpm=Math.max(30,Math.min(240,Math.round(v)));$('bv').textContent=S.bpm;$('bpm').value=S.bpm;$('it').textContent='slag per minut · '+IT.find(x=>S.bpm<x[0])[1];store()}
+function dots(){$('dots').innerHTML=Array.from({length:S.n},(_,i)=>`<span class="dot${i===0&&S.n>1?' a':''}"></span>`).join('')}
+function segs(){document.querySelectorAll('#ts button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.n));document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.sub))}
+
+let ac,timer,next,beat,bar,sub,queue=[];
+function click(t,kind){const o=ac.createOscillator(),g=ac.createGain();o.type=kind===2?'square':'sine';
+ o.frequency.value={2:1760,1.5:1500,1:1240,0:880}[kind];const v={2:.35,1.5:.3,1:.25,0:.12}[kind];
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.05);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.06)}
+// 6/8 räknas i åttondelar: slaget är en åttondel, betoning på 1 och 4.
+function step(){const per=60/S.bpm/S.sub;
+ while(next<ac.currentTime+.12){
+  const main=sub===0,acc=main&&beat===0&&S.n>1,mid=main&&S.n===6&&beat===3;
+  click(next,acc?2:mid?1.5:main?1:0);
+  if(main)queue.push({t:next,b:beat});
+  next+=per;sub=(sub+1)%S.sub;
+  if(sub===0){beat=(beat+1)%S.n;if(beat===0){bar++;trap()}}
+ }}
+function trap(){if(!$('tr').checked)return;if(bar%+$('trb').value===0&&S.bpm<+$('trm').value)setBpm(Math.min(+$('trm').value,S.bpm+ +$('trs').value))}
+function draw(){if(!S.on)return;const now=ac.currentTime;let cur=null;while(queue.length&&queue[0].t<=now)cur=queue.shift();
+ if(cur){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===cur.b))}requestAnimationFrame(draw)}
+async function start(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();try{await ac.resume()}catch(e){}
+ S.on=true;next=ac.currentTime+.08;beat=0;bar=0;sub=0;queue=[];timer=setInterval(step,25);step();requestAnimationFrame(draw);
+ $('go').textContent='■ Stoppa';$('go').classList.add('live');Sax.busy(true);
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}}
+let wl=null;
+function stop(){S.on=false;clearInterval(timer);document.querySelectorAll('.dot').forEach(d=>d.classList.remove('on'));$('go').textContent='▶ Starta';$('go').classList.remove('live');Sax.busy(false);try{wl&&wl.release();wl=null}catch(e){}}
+$('go').onclick=()=>S.on?stop():start();
+$('bpm').oninput=()=>setBpm(+$('bpm').value);
+$('dn').onclick=()=>setBpm(S.bpm-1);$('up').onclick=()=>setBpm(S.bpm+1);
+let hold;const rep=(b,d)=>{b.addEventListener('pointerdown',()=>{hold=setTimeout(function r(){setBpm(S.bpm+d*5);hold=setTimeout(r,180)},450)});['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>clearTimeout(hold)))};rep($('dn'),-1);rep($('up'),1);
+$('ts').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.n=+b.dataset.n;S.u=+b.dataset.u;segs();dots();store();if(S.on){beat=0}};
+$('sub').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sub=+b.dataset.s;sub=0;segs();store()};
+let taps=[];$('tap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=2){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);setBpm(60000/d)}};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();S.on?stop():start()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.on)stop()});
+setBpm(S.bpm);segs();dots();
+}
+</script>
+</body>
+</html>
