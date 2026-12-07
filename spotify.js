@@ -80,6 +80,7 @@
   .spd .tr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
   .spd .tr img{width:48px;height:48px;border-radius:6px;background:var(--tint)}
   .spd .tr b{display:block;font-size:15px;line-height:1.25}.spd .tr span{font-size:13px;color:var(--mute)}
+.spd .steps{display:grid;gap:6px;margin:12px 0}.spd .stp{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:#1db954;color:#0b0b0b;font-weight:700;text-decoration:none;font-size:17px;border:0}.spd .steps .mute{font-size:14px;margin-bottom:8px}
   .spd .err{color:var(--hot);font-weight:600}
   .spd .fine{display:grid;grid-template-columns:auto auto auto;gap:6px 10px;align-items:center;justify-content:start;font-size:15px}
   .spd .fine button{min-width:52px;padding:4px 10px;min-height:44px}
@@ -139,12 +140,17 @@
     }
     body(`<h2>${esc(title(pc))} med Spotify</h2>${err}
 <p><b>${esc(c.name)}</b><br><span class="mute">${esc(c.artist)}</span></p>
-<p>${c.start == null ? 'Inte synkad än. Tryck <b>Spela med noterna</b>, och när melodin börjar trycker du på <b>Tappa slaget</b> på varje slag, minst fyra gånger. Då räknar appen ut var noterna ska ligga.' : `Synkad: melodin börjar vid ${(c.start / 1000).toFixed(1).replace('.', ',')} s, tempo ${Math.round(c.bpm)}. Finjustera om markeringen ligger före eller efter.`}</p>
-<div class="row"><button class="g" id="spplay">▶ Spela med noterna</button><button class="sec" id="spch">Byt inspelning</button></div>
+<p>${c.start == null ? 'Inte synkad än. Kör steg 1 och 2, och när melodin börjar trycker du på <b>Tappa slaget</b> på varje slag, minst fyra gånger. Då räknar appen ut var noterna ska ligga.' : `Synkad: melodin börjar vid ${(c.start / 1000).toFixed(1).replace('.', ',')} s, tempo ${Math.round(c.bpm)}. Finjustera om markeringen ligger före eller efter.`}</p>
+<div class="steps"><a class="g stp" id="spopen" href="https://open.spotify.com/track/${c.uri.split(':').pop()}">1. Öppna låten i Spotify ↗</a>
+<span class="mute">Låten startar i Spotify. Gå tillbaka hit, så pausar appen den och spolar till början.</span>
+<button class="g stp" id="spplay">2. Nedräkning och start ▶</button>
+<span class="mute" id="spready">${ready === pc ? '<b style="color:var(--ok)">Redo!</b> ' : ''}Appen räknar in en takt och startar sedan låten i Spotify${c.start != null ? ' precis där melodin börjar' : ''}.</span></div>
+<div class="row"><button class="sec" id="spch">Byt inspelning</button></div>
 ${c.start == null ? '' : `<div class="fine" style="margin-top:14px"><span>Start</span><button class="sec" data-f="s-">−0,1 s</button><button class="sec" data-f="s+">+0,1 s</button><span>Tempo</span><button class="sec" data-f="b-">−1</button><button class="sec" data-f="b+">+1</button></div>
 <div class="row"><button class="sec" id="sprs">Synka om från början</button></div>`}
 <p class="mute" style="margin-top:14px">Spotify-appen måste vara öppen i bakgrunden på telefonen. Den här appen styr den och stannar kvar på skärmen. <a href="#" id="splo">Logga ut</a></p>`);
     $('spplay').onclick = () => start(pc);
+    $('spopen').onclick = () => { opened = pc; };
     $('spch').onclick = () => render(pc, 'byt');
     $('splo').onclick = e => { e.preventDefault(); ls.del('saxSpTok'); render(pc); };
     if ($('sprs')) $('sprs').onclick = () => { c.start = null; setCfg(pc, c); render(pc); };
@@ -189,24 +195,24 @@ ${c.start == null ? '' : `<div class="fine" style="margin-top:14px"><span>Start<
   }
 
   // ---------- uppspelning och synk ----------
-  let sync = null, poll = null, raf = null, pending = null;
+  let sync = null, poll = null, raf = null, pending = null, opened = null, ready = null;
   async function start(pc, retry) {
     const c = cfg(pc);
     S.stop();
     // Har inspelningen ett intro som är minst en takt långt räknar appen in på slagen i inspelningen.
     // Annars räknar appen in själv innan Spotify startar.
-    const bpm = c.bpm || S.T[pc] || 100, own = !(c.start != null && c.start >= songTs(pc) * 60000 / bpm);
+    const bpm = c.bpm || S.T[pc] || 100, own = true, from = c.start != null ? Math.max(0, Math.round(c.start)) : 0;
     try {
       if (own) { if (dlg.open) dlg.close(); await countIn(pc, bpm); }
-      try { await api('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [c.uri], position_ms: 0 }) }); }
+      try { await api('/me/player/play', { method: 'PUT', body: JSON.stringify({ uris: [c.uri], position_ms: from }) }); }
       catch (e) {
         if (e.status !== 404) throw e;
         const d = await api('/me/player/devices');
         const dev = d && d.devices && (d.devices.find(x => x.type === 'Smartphone') || d.devices[0]);
         if (!dev) throw e;
-        await api('/me/player/play?device_id=' + dev.id, { method: 'PUT', body: JSON.stringify({ uris: [c.uri], position_ms: 0 }) });
+        await api('/me/player/play?device_id=' + dev.id, { method: 'PUT', body: JSON.stringify({ uris: [c.uri], position_ms: from }) });
       }
-      pending = null;
+      pending = null; ready = null;
       if (dlg.open) dlg.close();
       begin(pc);
       if (own) setTimeout(() => showCnt(0), 400);
@@ -223,7 +229,16 @@ ${c.start == null ? '' : `<div class="fine" style="margin-top:14px"><span>Start<
     }
   }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && pending) { const pc = pending; pending = null; setTimeout(() => start(pc, true), 600); }
+    if (!document.hidden && pending) { const pc = pending; pending = null; setTimeout(() => start(pc, true), 600); return; }
+    // tillbaka från steg 1: pausa Spotify och spola till början, så väntar låten på nedräkningen
+    if (!document.hidden && opened) {
+      const pc = opened; opened = null;
+      setTimeout(async () => {
+        try { await api('/me/player/pause', { method: 'PUT' }); } catch (e) {}
+        try { await api('/me/player/seek?position_ms=0', { method: 'PUT' }); } catch (e) {}
+        ready = pc; if (dlg.open && cur === pc) render(pc);
+      }, 500);
+    }
   });
 
   function begin(pc) {
