@@ -30,6 +30,7 @@
 .hold{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
 .hold b{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.tipc{border-left:6px solid var(--brass)}.tipc.ok{border-left-color:var(--ok)}.tipc.off{border-left-color:var(--hot)}
 </style>
 </head>
 <body>
@@ -49,6 +50,7 @@
 <button class="go pri" id="go">🎤 Starta</button>
 </div>
 
+<div class="card tipc" aria-live="polite"><h2 id="tih">Tips</h2><p id="tip" style="margin:0">Spela en lång, jämn ton i ett par sekunder så får du tips om hur du kommer rätt.</p><p id="tip2" class="mute" style="margin:8px 0 0"></p></div>
 <div class="card hold">
 <b id="hs">0,0 s</b>
 <div><div style="font-weight:600">Håll tonen stilla</div><div class="mute" style="margin-bottom:6px">Sekunder i rad inom ±10 cent. Bästa idag: <span id="hb">0,0</span> s</div><div class="bar"><i id="hbar"></i></div></div>
@@ -105,12 +107,41 @@ function loop(){
   const ok=Math.abs(cents)<=8;$('st').className='state '+(ok?'ok':cents<0?'lo':'hi');
   $('st').textContent=ok?'Stämmer ✓':cents<0?`För lågt, ${-cents} cent`:`För högt, ${cents} cent`;
   $('inf').textContent=`Klingande ${name(m)}${oct(m)} · ${fs.toFixed(1).replace('.',',')} Hz`;
+  H.push({t:now,w,c:cents});
   if(Math.abs(cents)<=10&&(held===0||m===hold.m)){held+=dt;hold.m=m}else{held=Math.abs(cents)<=10?dt:0;hold.m=m}
  }else{held=0;$('st').className='state';$('st').textContent='Lyssnar…';$('nd').style.left='50%'}
  if(held>best){best=held;try{localStorage.setItem(BK,best)}catch(e){};$('hb').textContent=fmt(best)}
  $('hs').textContent=fmt(held)+' s';$('hbar').style.width=Math.min(100,held/20*100)+'%';
- raf=requestAnimationFrame(loop)}
+ tips(now);raf=requestAnimationFrame(loop)}
 const hold={m:0};
+// ---------- tips ----------
+const H=[];let lastTip=0;
+const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+function tips(now){
+ while(H.length&&now-H[0].t>12000)H.shift();
+ if(now-lastTip<700)return;lastTip=now;
+ const rec=H.filter(x=>now-x.t<1500);
+ if(rec.length<15){return}
+ const w=rec[rec.length-1].w,same=rec.filter(x=>x.w===w);if(same.length<12)return;
+ const cs=same.map(x=>x.c),avg=Math.round(cs.reduce((a,b)=>a+b,0)/cs.length),wob=sd(cs);
+ // flera olika toner åt samma håll de senaste sekunderna = själva saxen är ostämd
+ const notes={};H.forEach(x=>{(notes[x.w]=notes[x.w]||[]).push(x.c)});
+ const means=Object.values(notes).filter(a=>a.length>=10).map(a=>a.reduce((x,y)=>x+y,0)/a.length);
+ const allHigh=means.length>=3&&means.every(v=>v>8),allLow=means.length>=3&&means.every(v=>v<-8);
+ const up=w>=74,low=w<=62,name=NM[((w%12)+12)%12];
+ let t='',t2='',cls='';
+ if(wob>12){cls='off';t='<b>Tonen svajar.</b> Andas in djupt och tryck ut luften jämnt med magmusklerna, som när du blåser på en ljuslåga utan att den ska fladdra. Håll käken och läpparna helt stilla.';t2='Tänk ”ååå” i halsen och håll tungan låg och avslappnad.'}
+ else if(Math.abs(avg)<=8){cls='ok';t='<b>Det stämmer!</b> Försök hålla tonen så här jämn i 8–10 sekunder. Lyssna på hur den låter när den sitter rätt.';
+  t2=allHigh||allLow?'':'Pröva samma sak på en annan ton, till exempel '+(w===67?'D (övre oktaven)':'G')+'.'}
+ else if(avg>0){cls='off';
+  t=`<b>För högt, ${avg} cent.</b> `+(avg>25?'Dra ut munstycket en bit på halsen, ett par millimeter i taget. ':'')+'Slappna av i käken och bit mindre på munstycket. Låt läpparna vara en mjuk ring runt munstycket och tänk ”åh” i stället för ”ii”.';
+  t2=up?`Höga toner som ${name} brukar dra uppåt. Släpp trycket från käken och låt luften göra jobbet.`:w===73||w===61?'C♯ (helt öppet grepp) brukar låta högt och tunt. Slappna av extra och pröva att lägga ner höger hands fingrar, det sänker tonen lite.':'Kontrollera också att du inte har för mycket munstycke i munnen.'}
+ else{cls='off';
+  t=`<b>För lågt, ${-avg} cent.</b> `+(avg<-25?'Tryck in munstycket en bit längre på halsen, ett par millimeter i taget. ':'')+'Stöd mer med luften, blås snabbare luft. Håll mungiporna fasta och tappa inte käken nedåt.';
+  t2=low?`Låga toner som ${name} brukar sjunka. Öppna halsen, ge mer luft och tryck inte hårdare med läppen.`:'Kolla att rörbladet inte är för mjukt eller torrt. Fukta det och kolla att det sitter rakt.'}
+ if(allHigh)t2='<b>Alla toner ligger för högt</b>, så det är saxen och inte du: dra ut munstycket ett par millimeter och stäm om.';
+ if(allLow)t2='<b>Alla toner ligger för lågt</b>, så det är saxen och inte du: tryck in munstycket ett par millimeter och stäm om. Saxen stämmer också högre när den är varm.';
+ $('tip').innerHTML=t;$('tip2').innerHTML=t2;document.querySelector('.tipc').className='card tipc '+cls}
 
 async function start(){
  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
