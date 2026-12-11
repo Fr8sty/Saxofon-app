@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spela in</title>
+<meta name="theme-color" content="#d9a536">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saxofon">
+<script src="app.js"></script>
+<script src="tracks.js"></script>
+<script src="pitch.js"></script>
+<script src="grepp.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tool.css">
+<style>
+.lv{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:center}
+.nt{font-size:clamp(60px,18vw,96px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.nt small{font-size:.35em;color:var(--mute);font-weight:600}
+.ct{font-weight:800;font-size:18px;min-height:28px}
+.ct.ok{color:var(--ok)}.ct.off{color:var(--hot)}.ct.mid{color:#b47d0c}
+.dia{width:64px;height:auto;display:block}
+.pc{width:100%;height:190px;display:block;border-radius:12px;background:var(--tint);margin-top:12px}
+.scr{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;margin-top:12px}
+.scr .pc{margin:0;touch-action:pan-x;cursor:pointer}
+.rec{width:100%;min-height:64px;font-size:21px;margin-top:14px}
+.tm{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:600}
+.lst{display:grid;margin:0;padding:0;list-style:none}
+.lst li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lst li:last-child{border-bottom:0}
+.lst li.on{background:var(--tint);border-radius:12px;padding-inline:8px}
+.lst b{display:block;line-height:1.25}.lst span{font-size:14px;color:var(--mute)}
+#pb[hidden]{display:none}
+.pbt{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:12px;align-items:center;margin-top:10px}
+.pbt .go{font-size:22px;padding:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.stats b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.notes span{border-radius:99px;padding:4px 10px;font-size:14px;font-weight:700;border:1.5px solid var(--line);font-variant-numeric:tabular-nums}
+.notes .ok{border-color:var(--ok);color:var(--ok)}.notes .off{border-color:var(--hot);color:var(--hot)}.notes .mid{border-color:#b47d0c;color:#b47d0c}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.err{color:var(--hot);font-weight:600}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+<a class="back" href="./">← Meny</a>
+<h1>Spela in</h1>
+<p>Spela in dig själv och lyssna direkt. Kurvan visar varje ton och om du ligger rätt, för högt eller för lågt.</p>
+</div></header>
+
+<main class="band"><div class="in stack">
+<div class="card">
+<div class="lv"><div><div class="nt" id="nt">–</div><div class="ct" id="ct">Tryck på Spela in och börja spela</div></div><div id="fg"></div></div>
+<canvas class="pc" id="lc" aria-label="Tonhöjd medan du spelar"></canvas>
+<div class="leg"><span><i style="background:var(--ok)"></i>rent (±10 cent)</span><span><i style="background:#d9a536"></i>lite fel (±25)</span><span><i style="background:var(--hot)"></i>falskt</span></div>
+<button class="rec pri" id="go">● Spela in</button>
+<div class="row" style="margin-top:10px;justify-content:space-between"><span class="tm" id="tm">&nbsp;</span>
+<label>Saxofon <select id="inst"><option value="-9">altsax</option><option value="-14">tenorsax</option><option value="-2">sopransax</option><option value="-21">barytonsax</option></select></label></div>
+<p class="err" id="err" hidden></p>
+</div>
+
+<div class="card" id="pb" hidden>
+<h2 id="pn" style="overflow-wrap:anywhere"></h2>
+<div class="scr" id="scr"><canvas class="pc" id="pc" aria-label="Tonhöjd i inspelningen. Tryck för att spola."></canvas></div>
+<div class="pbt"><button id="pp" class="pri go" aria-label="Spela">▶</button><div><div class="tm" id="pt">0:00,0</div><div class="ct" id="pct"></div></div><div id="pfg"></div></div>
+<div class="stats"><div><b id="s1">–</b><span>av tiden rent</span></div><div><b id="s2">–</b><span>i snitt</span></div><div><b id="s3">–</b><span>längd</span></div></div>
+<p id="sum" style="margin:12px 0 0"></p>
+<div class="notes" id="nts"></div>
+<div class="row" style="margin-top:14px"><button id="shr">Dela</button><button id="ren">✎ Namn</button><button id="del">Ta bort</button></div>
+</div>
+
+<div class="card"><h2>Dina inspelningar</h2><ul class="lst" id="lst"></ul>
+<p class="mute" style="margin:10px 0 0;font-size:14px">Inspelningarna sparas bara i appen på den här telefonen. Med Dela kan du skicka en till din lärare eller spara den i Filer.</p></div>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id),esc=Tracks.esc,fmt=Tracks.fmt;
+const inst=()=>+$('inst').value;
+const col=c=>{const a=Math.abs(c);return a<=10?'ok':a<=25?'mid':'off'};
+const css=k=>getComputedStyle(document.body).getPropertyValue(k).trim();
+const COL={ok:()=>css('--ok')||'#1f7a3a',mid:()=>'#d9a536',off:()=>css('--hot')||'#cf2f25'};
+
+/* ---------- ritning av tonhöjden ---------- */
+// pts: [[sekund, klingande midi], ...]. Visar skrivna toner för vald sax.
+function plot(cv,pts,t0,t1,o={}){
+ const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width)return;
+ cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const W=r.width,H=r.height,L=34,ins=o.inst!=null?o.inst:inst(),ink=getComputedStyle(document.body).color;
+ const vis=pts.filter(p=>p[0]>=t0&&p[0]<=t1).map(p=>p[1]-ins);
+ let lo=vis.length?Math.floor(Math.min(...vis))-1:o.lo||64,hi=vis.length?Math.ceil(Math.max(...vis))+1:o.hi||76;
+ if(o.lo!=null&&vis.length){lo=Math.min(lo,o.lo);hi=Math.max(hi,o.hi)}
+ while(hi-lo<10){lo--;hi++}
+ const y=m=>H-8-(m-lo)/(hi-lo)*(H-16),x=t=>L+(t-t0)/(t1-t0)*(W-L-6);
+ g.font='600 11px Archivo,sans-serif';g.textBaseline='middle';
+ for(let m=Math.ceil(lo);m<=hi;m++){const nat=!Grepp.name(m).includes('♯')&&!Grepp.name(m).includes('♭');
+  g.globalAlpha=nat?.22:.08;g.fillStyle=ink;g.fillRect(L,y(m)-.5,W-L,1);
+  if(nat&&(hi-lo<=24||m%12===0||m%12===7)){g.globalAlpha=.75;g.fillText(Grepp.name(m)+(m>=74?'´':''),4,y(m))}}
+ g.globalAlpha=1;g.lineWidth=3;g.lineCap='round';
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(b[0]<t0||a[0]>t1||b[0]-a[0]>.15)continue;
+  const w=b[1]-ins,c=Math.round((w-Math.round(w))*100);g.strokeStyle=COL[col(c)]();
+  g.beginPath();g.moveTo(x(a[0]),y(a[1]-ins));g.lineTo(x(b[0]),y(w));g.stroke()}
+ if(o.head!=null){g.fillStyle=css('--hot')||'#cf2f25';g.fillRect(x(o.head)-1,0,2,H)}
+ return {x,lo,hi};
+}
+// toner som hållits minst en kvarts sekund, med snittavvikelse
+function notes(pts,ins){
+ const ev=[];let cur=null;
+ pts.forEach((p,i)=>{const w=p[1]-ins,m=Math.round(w),c=(w-m)*100,gap=i&&p[0]-pts[i-1][0]>.15;
+  if(cur&&(cur.m!==m||gap)){if(cur.e-cur.s>=.25)ev.push(cur);cur=null}
+  if(!cur)cur={m,s:p[0],e:p[0],c:[]};cur.e=p[0];cur.c.push(c)});
+ if(cur&&cur.e-cur.s>=.25)ev.push(cur);
+ return ev.map(e=>({m:e.m,s:e.s,d:e.e-e.s,c:e.c.slice(Math.floor(e.c.length*.2)).reduce((a,b,_,A)=>a+b/A.length,0)}));
+}
+
+/* ---------- inspelning ---------- */
+let R=null;const LIVE=8;
+const showLive=(w,c)=>{
+ if(w==null){$('nt').textContent='–';$('ct').className='ct';$('ct').textContent=R?'Lyssnar…':'Tryck på Spela in och börja spela';return}
+ $('nt').innerHTML=Grepp.name(w)+`<small>${Math.floor(w/12)-1}</small>`;
+ $('ct').className='ct '+col(c);$('ct').textContent=Math.abs(c)<=10?'Rent ✓':c<0?`För lågt, ${-c} cent`:`För högt, ${c} cent`;
+ if($('fg').dataset.m!=String(w)){$('fg').dataset.m=w;$('fg').innerHTML=Grepp.svg(Grepp.get(w))}};
+async function start(){
+ $('err').hidden=true;stopPlay();
+ if(!window.MediaRecorder){err('Telefonen kan inte spela in här. Uppdatera iOS till en nyare version.');return}
+ try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ catch(e){err('Appen fick inte använda mikrofonen. Tillåt den i Inställningar och försök igen.');return}
+ const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+ const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser();an.fftSize=2048;src.connect(an);
+ const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ const mr=new MediaRecorder(stream,type?{mimeType:type}:{}),chunks=[];
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ R={ac,an,stream,mr,chunks,buf:new Float32Array(an.fftSize),pts:[],hist:[],t0:performance.now(),ins:inst(),fr:0,wl:null};
+ mr.start(1000);
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(R)R.wl=l}).catch(()=>{})}catch(e){}
+ $('go').textContent='■ Stoppa';$('go').classList.add('live');Sax.busy(true,'insp');showLive(null);loop();
+}
+function loop(){
+ if(!R)return;const t=(performance.now()-R.t0)/1000;
+ if(R.fr++%2===0){
+  R.an.getFloatTimeDomainData(R.buf);const f=Pitch.detect(R.buf,R.ac.sampleRate,45);
+  if(f>0){const m=Pitch.midi(f);R.hist.push(m);if(R.hist.length>5)R.hist.shift();
+   if(R.hist.length>=3){const md=[...R.hist].sort((a,b)=>a-b)[R.hist.length>>1];R.pts.push([Math.round(t*100)/100,Math.round(md*100)/100]);
+    const w=md-R.ins,n=Math.round(w);showLive(n,Math.round((w-n)*100))}}
+  else{R.hist=[];if(!R.pts.length||t-R.pts[R.pts.length-1][0]>.4)showLive(null)}
+ }
+ $('tm').textContent='● '+fmt(t);
+ plot($('lc'),R.pts,Math.max(0,t-LIVE),Math.max(LIVE,t),{inst:R.ins});
+ R.raf=requestAnimationFrame(loop)}
+function stop(){
+ if(!R)return;const r=R;R=null;cancelAnimationFrame(r.raf);
+ const dur=(performance.now()-r.t0)/1000;
+ r.mr.onstop=async()=>{
+  r.stream.getTracks().forEach(t=>t.stop());try{r.ac.close()}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const type=r.mr.mimeType||(r.chunks[0]&&r.chunks[0].type)||'audio/mp4',blob=new Blob(r.chunks,{type});
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  const rec={id:Tracks.uid(),name:`Inspelning ${d.getDate()}/${d.getMonth()+1} ${z(d.getHours())}:${z(d.getMinutes())}`,blob,type,dur,pts:r.pts,inst:r.ins,added:Date.now()};
+  try{await Tracks.recs.put(rec)}catch(e){err('Inspelningen gick inte att spara: '+(e.message||e))}
+  await list();open(rec);
+ };
+ try{r.mr.stop()}catch(e){r.mr.onstop()}
+ try{r.wl&&r.wl.release()}catch(e){}
+ $('go').textContent='● Spela in';$('go').classList.remove('live');$('tm').textContent='Sparad · '+fmt(dur);Sax.busy(false);showLive(null);
+}
+const err=t=>{$('err').hidden=false;$('err').textContent=t};
+$('go').onclick=()=>R?stop():start();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&R)stop()});
+
+/* ---------- lista och uppspelning ---------- */
+let cur=null,A=null,url=null,praf=null;
+async function list(){
+ let all=[];try{all=await Tracks.recs.all()}catch(e){}
+ $('lst').innerHTML=all.length?all.map(r=>`<li class="${cur&&cur.id===r.id?'on':''}"><span><b>${esc(r.name)}</b><span>${fmt(r.dur).replace(/,\d$/,'')}</span></span><button data-id="${r.id}">${cur&&cur.id===r.id?'Vald':'Lyssna'}</button></li>`).join(''):'<li><span class="mute">Inga inspelningar än.</span></li>';
+}
+$('lst').onclick=async e=>{const b=e.target.closest('[data-id]');if(!b)return;const r=await Tracks.recs.get(b.dataset.id);if(r){open(r);$('pb').scrollIntoView({behavior:'smooth',block:'start'})}};
+function stopPlay(){if(A){A.pause()}cancelAnimationFrame(praf);$('pp').textContent='▶'}
+function open(r){
+ stopPlay();if(A){A.removeAttribute('src');A.load()}if(url)URL.revokeObjectURL(url);
+ cur=r;url=URL.createObjectURL(r.blob);A=new Audio(url);A.setAttribute('playsinline','');
+ A.onplay=()=>{$('pp').textContent='❚❚';Sax.busy(true,'insp');frame()};
+ A.onpause=A.onended=()=>{$('pp').textContent='▶';Sax.busy(false);cancelAnimationFrame(praf);draw()};
+ $('pb').hidden=false;$('pn').textContent=r.name;
+ const ev=notes(r.pts,r.inst),all=r.pts.map(p=>{const w=p[1]-r.inst;return (w-Math.round(w))*100});
+ const ok=all.length?all.filter(c=>Math.abs(c)<=10).length/all.length:0,avg=ev.length?ev.reduce((a,e)=>a+e.c*e.d,0)/ev.reduce((a,e)=>a+e.d,0):0;
+ $('s1').textContent=all.length?Math.round(ok*100)+' %':'–';$('s2').textContent=ev.length?(avg>0?'+':'')+Math.round(avg)+' c':'–';$('s3').textContent=fmt(r.dur).replace(/,\d$/,'');
+ $('sum').innerHTML=!ev.length?'Appen hörde inga tydliga toner. Spela närmare telefonen, eller längre toner.':Math.abs(avg)<=8?'<b>Bra intonation!</b> I snitt ligger du rätt. Titta på tonerna nedan för att se vilka som drar iväg.':avg>0?`<b>Du ligger i snitt ${Math.round(avg)} cent för högt.</b> ${avg>15?'Dra ut munstycket lite på halsen, och ':''}slappna av i käken.`:`<b>Du ligger i snitt ${Math.round(-avg)} cent för lågt.</b> ${avg<-15?'Tryck in munstycket lite på halsen, och ':''}ge mer luftstöd.`;
+ const by={};ev.forEach(e=>{(by[e.m]=by[e.m]||{d:0,c:0}).d+=e.d;by[e.m].c+=e.c*e.d});
+ $('nts').innerHTML=Object.keys(by).sort((a,b)=>a-b).map(m=>{const c=Math.round(by[m].c/by[m].d);return `<span class="${col(c)}">${Grepp.name(+m)}${+m>=74?'´':''} ${c>0?'+':''}${c}</span>`}).join('');
+ const W=Math.max($('scr').clientWidth,Math.min(9000,r.dur*70));$('pc').style.width=W+'px';
+ draw();list();
+}
+function at(t){let lo=0,hi=cur.pts.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cur.pts[m][0]<t)lo=m+1;else hi=m}return cur.pts[lo]}
+function draw(){if(!cur)return;const t=A?A.currentTime:0;plot($('pc'),cur.pts,0,Math.max(1,cur.dur),{inst:cur.inst,head:t});$('pt').textContent=fmt(t)+' / '+fmt(cur.dur);
+ const p=cur.pts.length&&at(t);
+ if(p&&Math.abs(p[0]-t)<.12){const w=p[1]-cur.inst,n=Math.round(w),c=Math.round((w-n)*100);$('pct').className='ct '+col(c);$('pct').textContent=Grepp.name(n)+(n>=74?'´':'')+' '+(Math.abs(c)<=10?'✓':(c>0?'+':'')+c+' cent');
+  if($('pfg').dataset.m!=String(n)){$('pfg').dataset.m=n;$('pfg').innerHTML=Grepp.svg(Grepp.get(n))}}
+ else $('pct').textContent=''}
+function frame(){draw();const s=$('scr'),x=(A.currentTime/Math.max(1,cur.dur))*$('pc').clientWidth;if(x<s.scrollLeft+40||x>s.scrollLeft+s.clientWidth-40)s.scrollLeft=x-s.clientWidth/3;praf=requestAnimationFrame(frame)}
+$('pp').onclick=()=>{if(!A)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(A.paused){if(A.ended||A.currentTime>=cur.dur-.05)A.currentTime=0;A.play().catch(()=>{})}else A.pause()};
+$('pc').addEventListener('click',e=>{if(!A||!cur)return;const r=$('pc').getBoundingClientRect(),x=e.clientX-r.left;A.currentTime=Math.max(0,(x-34)/(r.width-40)*cur.dur);draw()});
+$('ren').onclick=async()=>{if(!cur)return;const n=prompt('Namn på inspelningen',cur.name);if(!n)return;cur.name=n.trim();$('pn').textContent=cur.name;await Tracks.recs.put(cur);list()};
+$('del').onclick=async()=>{if(!cur||!confirm(`Ta bort ”${cur.name}”?`))return;stopPlay();await Tracks.recs.del(cur.id);cur=null;$('pb').hidden=true;list()};
+$('shr').onclick=async()=>{if(!cur)return;const ext=/webm/.test(cur.type)?'webm':'m4a',f=new File([cur.blob],cur.name.replace(/[\/:]/g,'-')+'.'+ext,{type:cur.type});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:cur.name});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
+addEventListener('resize',()=>{if(!cur)return;$('pc').style.width=Math.max($('scr').clientWidth,Math.min(9000,cur.dur*70))+'px';draw()});
+$('inst').addEventListener('change',()=>{if(cur)draw()});
+plot($('lc'),[],0,LIVE);list();
+}
+</script>
+</body>
+</html>

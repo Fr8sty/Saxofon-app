@@ -32,13 +32,22 @@
 .songs li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .songs li span{color:var(--mute);font-size:14px}
 .ok{color:var(--ok);font-weight:700}
+.kinds{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.kinds li{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.kinds .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.kinds .bar i{display:block;height:100%;background:var(--brass);border-radius:7px}
+.kinds b{font-variant-numeric:tabular-nums;min-width:4.5em;text-align:right}
+.rem{display:grid;gap:12px}
+.rem input[type=time]{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:48px}
+.days{display:flex;flex-wrap:wrap;gap:6px}.days label{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;min-height:44px}
+.days input{width:18px;height:18px}
+.msg{font-weight:600;color:var(--ok)}
 </style>
 </head>
 <body>
 <header class="band top"><div class="in">
 <a class="back" href="./">← Meny</a>
 <h1>Framsteg</h1>
-<p>Tiden räknas medan du använder appen: spelar låtar, kör metronomen, stämmer eller gör quiz.</p>
+<p>Tiden räknas automatiskt medan du övar: låtar, egna spår, metronom, stämapparat, inspelning och notläsning.</p>
 </div></header>
 
 <main class="band"><div class="in stack">
@@ -55,6 +64,20 @@
 </div>
 
 <div class="card"><h2>Senaste två veckorna</h2><div class="chart" id="ch"></div><p class="mute" style="margin:8px 0 0">Grönt = dagsmålet nått. En dag räknas i streaken från en minuts övning.</p></div>
+
+<div class="card"><h2>Vad du har övat</h2>
+<div class="seg" id="per" role="group" aria-label="Period" style="margin-bottom:12px"><button data-p="1" aria-pressed="false">Idag</button><button data-p="7" aria-pressed="true">7 dagar</button><button data-p="30" aria-pressed="false">30 dagar</button></div>
+<ul class="kinds" id="kd"></ul></div>
+
+<div class="card rem"><h2 style="margin:0">Påminnelse</h2>
+<p class="mute" style="margin:0">Välj en tid och vilka dagar du vill öva, så lägger appen in en återkommande påminnelse i telefonens kalender.</p>
+<div class="row"><label>Klockan <input type="time" id="rt" value="18:00"></label><label>Längd <select id="rl"><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option></select></label></div>
+<div class="days" id="rd"></div>
+<div class="row"><button class="pri" id="ics">📅 Lägg in i kalendern</button></div>
+<p class="msg" id="icsm" hidden></p>
+<label id="bdl" hidden><input type="checkbox" id="bdg"> Visa en etta på appikonen tills dagsmålet är nått</label>
+<p class="mute" id="bdn" style="margin:0;font-size:14px" hidden></p>
+</div>
 
 <div class="card"><h2>Låtar</h2><ul class="songs" id="sg"></ul></div>
 
@@ -82,8 +105,47 @@ function draw(){
  $('sg').innerHTML=SONGS.map(([k,n])=>`<li>${n} ${d.done[k]?`<span class="ok">Klarad ${d.done[k].slice(5).split('-').reverse().map(Number).join('/')}</span>`:'<span>Inte än</span>'}</li>`).join('');
  try{$('qb').textContent=+localStorage.getItem('saxBest')||0;$('hb').textContent=(+localStorage.getItem('saxHold-'+Sax.day())||0).toFixed(1).replace('.',',')+' s'}catch(e){}
 }
-$('goal').onchange=()=>{const d=Sax.data();d.goal=+$('goal').value;Sax.save(d);draw()};
-draw();setInterval(draw,10000);
+let per=7;
+function kinds(){
+ const d=Sax.data(),sum={};let tot=0;
+ for(let i=0;i<per;i++){const t=new Date();t.setDate(t.getDate()-i);const k=d.kinds[Sax.day(t)]||{};for(const a in k){sum[a]=(sum[a]||0)+k[a];tot+=k[a]}}
+ const rows=Object.entries(sum).sort((a,b)=>b[1]-a[1]),max=rows.length?rows[0][1]:1;
+ $('kd').innerHTML=rows.length?rows.map(([a,v])=>`<li><span>${Sax.KINDS[a]||a}</span><span class="bar"><i style="width:${v/max*100}%"></i></span><b>${Math.round(v/60)} min</b></li>`).join(''):'<li class="mute" style="display:block">Inget loggat än för perioden. Uppdelningen per aktivitet börjar räknas från och med nu.</li>';
+}
+$('per').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;per=+b.dataset.p;document.querySelectorAll('#per button').forEach(x=>x.setAttribute('aria-pressed',x===b));kinds()};
+
+/* påminnelse: återkommande kalenderhändelse (.ics) med larm */
+const DN=[['MO','mån'],['TU','tis'],['WE','ons'],['TH','tor'],['FR','fre'],['SA','lör'],['SU','sön']];
+const R=(()=>{try{return JSON.parse(localStorage.getItem('saxRem'))||{}}catch(e){return {}}})();
+R.days=R.days||['MO','TU','WE','TH','FR','SA','SU'];
+$('rd').innerHTML=DN.map(([k,n])=>`<label><input type="checkbox" value="${k}" ${R.days.includes(k)?'checked':''}> ${n}</label>`).join('');
+if(R.time)$('rt').value=R.time;$('rl').value=String(R.len||Sax.data().goal||15);if(!$('rl').value)$('rl').value='15';
+const saveR=()=>{R.time=$('rt').value;R.len=+$('rl').value;R.days=[...document.querySelectorAll('#rd input:checked')].map(c=>c.value);try{localStorage.setItem('saxRem',JSON.stringify(R))}catch(e){}};
+['rt','rl'].forEach(id=>$(id).onchange=saveR);$('rd').onchange=saveR;
+$('ics').onclick=async()=>{
+ saveR();if(!R.days.length){$('icsm').hidden=false;$('icsm').textContent='Välj minst en dag.';return}
+ const [hh,mm]=(R.time||'18:00').split(':').map(Number),s=new Date();s.setHours(hh,mm,0,0);if(s<new Date())s.setDate(s.getDate()+1);
+ const e=new Date(s.getTime()+R.len*60000),z=n=>String(n).padStart(2,'0');
+ const loc=t=>`${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}T${z(t.getHours())}${z(t.getMinutes())}00`;
+ const now=new Date(),utc=`${now.getUTCFullYear()}${z(now.getUTCMonth()+1)}${z(now.getUTCDate())}T${z(now.getUTCHours())}${z(now.getUTCMinutes())}${z(now.getUTCSeconds())}Z`;
+ const url=location.href.replace(/framsteg\.html.*$/,'');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Saxofon//Ovning//SV','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+  'UID:sax-ovning-'+Date.now()+'@saxofon','DTSTAMP:'+utc,'DTSTART:'+loc(s),'DTEND:'+loc(e),
+  'RRULE:FREQ=WEEKLY;BYDAY='+R.days.join(','),'SUMMARY:🎷 Öva saxofon',
+  'DESCRIPTION:Dagsmål '+Sax.data().goal+' min. Öppna Saxofon-appen på hemskärmen.','URL:'+url,
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Dags att öva saxofon','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='ova-saxofon.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ $('icsm').hidden=false;$('icsm').textContent='Tryck ”Lägg till alla” eller ”Lägg till i kalender” i rutan som öppnas. Påminnelsen kommer sedan från kalendern, även när appen är stängd.';
+};
+if('setAppBadge' in navigator&&'Notification' in window){
+ $('bdl').hidden=false;$('bdg').checked=!!Sax.data().badge&&Notification.permission==='granted';
+ $('bdg').onchange=async()=>{const d=Sax.data();
+  if($('bdg').checked){let p=Notification.permission;if(p!=='granted')try{p=await Notification.requestPermission()}catch(e){}
+   if(p!=='granted'){$('bdg').checked=false;$('bdn').hidden=false;$('bdn').textContent='Appen behöver få visa notiser för att kunna sätta en siffra på ikonen. Det går att ändra under Inställningar › Notiser › Saxofon.';return}}
+  d.badge=$('bdg').checked;Sax.save(d);if(d.badge)Sax.badge(d);else navigator.clearAppBadge().catch(()=>{});$('bdn').hidden=true}}
+$('goal').onchange=()=>{const d=Sax.data();d.goal=+$('goal').value;Sax.save(d);Sax.badge(d);draw()};
+draw();kinds();setInterval(()=>{draw();kinds()},10000);
 }
 </script>
 </body>

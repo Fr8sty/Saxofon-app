@@ -1,7 +1,7 @@
 {
   "name": "Saxofon",
   "short_name": "Saxofon",
-  "description": "Öva saxofon: notläsning, låtar med grepp, metronom och stämapparat.",
+  "description": "Öva saxofon: notläsning, låtar med grepp, egna spår, inspelning, metronom och stämapparat.",
   "lang": "sv",
   "start_url": "./",
   "scope": "./",

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egna spår</title>
+<meta name="theme-color" content="#d9a536">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saxofon">
+<script src="app.js"></script>
+<script src="tracks.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tool.css">
+<style>
+.lib{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.lib li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lib li:last-child{border-bottom:0}
+.lib .ic{width:44px;height:44px;border-radius:10px;background:var(--brass);color:#17140e;display:grid;place-items:center;font-weight:800;font-size:15px}
+.lib .ic.yt{background:#cf2f25;color:#fff}
+.lib b{display:block;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib span{font-size:14px;color:var(--mute)}
+.lib li.on{background:var(--tint);border-radius:12px;padding-inline:8px}
+.add{display:grid;gap:12px}
+.add input[type=url]{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);min-height:48px;min-width:0}
+.file{position:relative;overflow:hidden;display:inline-flex}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:200px}
+.err{color:var(--hot);font-weight:600}
+#pl[hidden]{display:none}
+.ttl{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.ttl h2{margin:0;overflow-wrap:anywhere}
+.ttl button{min-height:44px;padding:4px 12px;flex:none}
+.yt{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:12px}
+.yt iframe,.yt>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.wf{width:100%;height:96px;display:block;margin-top:12px;border-radius:10px;background:var(--tint);touch-action:none;cursor:pointer}
+.time{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;margin-top:6px}
+.time b{color:var(--ink);font-size:20px}
+.tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.tr button{padding:8px 4px}
+.tr .go{font-size:22px}
+.sec2{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.sec2 h3{font-size:17px;font-weight:800;margin:0 0 8px}
+.ab{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.ab b{font-variant-numeric:tabular-nums;font-size:18px}
+.ab .lb{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;background:var(--brass);color:#17140e}
+.ab button{min-height:44px;padding:4px 10px}
+.rateo{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.parts button{min-height:44px;padding:4px 12px;font-weight:600}
+.parts button .x{margin-left:8px;color:var(--mute)}
+.small{font-size:14px}
+.cnt{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);width:130px;height:130px;border-radius:50%;background:var(--brass);color:#17140e;display:grid;place-items:center;font-size:70px;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9;pointer-events:none}
+.cnt[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="cnt" id="cnt" hidden></div>
+<header class="band top"><div class="in">
+<a class="back" href="./">← Meny</a>
+<h1>Egna spår</h1>
+<p>Lägg in egna ljudfiler eller YouTube-länkar och spela med. Sakta ner utan att tonhöjden ändras, och loopa ett svårt parti tills det sitter.</p>
+</div></header>
+
+<main class="band"><div class="in stack">
+
+<div class="card" id="pl" hidden>
+<div class="ttl"><h2 id="nm"></h2><button class="sec" id="ren" aria-label="Byt namn">✎ Namn</button></div>
+<div class="yt" id="yt" hidden></div>
+<canvas class="wf" id="wf" hidden aria-label="Vågform. Tryck för att spola."></canvas>
+<div class="time"><b id="now">0:00,0</b><span id="dur"></span></div>
+<p class="err" id="perr" hidden></p>
+<div class="tr">
+<button id="home" aria-label="Till A eller början">⏮</button>
+<button id="back5" aria-label="Fem sekunder bakåt">−5 s</button>
+<button id="fwd5" aria-label="Fem sekunder framåt">+5 s</button>
+<button id="play" class="pri go" aria-label="Spela">▶</button>
+</div>
+
+<div class="sec2">
+<h3>Tempo <span class="rateo" id="rv">100 %</span></h3>
+<div class="seg" id="rates"></div>
+<input type="range" id="rs" min="50" max="125" step="5" value="100" aria-label="Tempo i procent">
+<p class="mute small" id="rnote" style="margin:4px 0 0">Tonhöjden ändras inte när du saktar ner.</p>
+</div>
+
+<div class="sec2">
+<h3>Loopa ett parti</h3>
+<div class="ab"><span class="lb">A</span><b id="av">–</b><button id="seta">Sätt A här</button><span class="row" style="gap:4px"><button class="sm" data-n="a-" aria-label="A tidigare">−</button><button class="sm" data-n="a+" aria-label="A senare">+</button></span></div>
+<div class="ab"><span class="lb">B</span><b id="bv">–</b><button id="setb">Sätt B här</button><span class="row" style="gap:4px"><button class="sm" data-n="b-" aria-label="B tidigare">−</button><button class="sm" data-n="b+" aria-label="B senare">+</button></span></div>
+<div class="stack" style="gap:10px;margin-top:6px">
+<label><input type="checkbox" id="loop"> Upprepa från A till B</label>
+<label>Paus före varje varv <select id="gap"><option value="0">ingen</option><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option></select></label>
+<label><input type="checkbox" id="ramp"> Öka tempot 5 % per varv, upp till 100 %</label>
+<div class="row"><button id="savep">Spara partiet</button><button id="clr" class="sec">Rensa A och B</button></div>
+<div class="parts" id="parts"></div>
+</div>
+<p class="mute small" style="margin:10px 0 0">Tryck ”Sätt A” där partiet börjar och ”Sätt B” där det slutar, medan spåret spelar. Finjustera med − och + (en tiondels sekund).</p>
+</div>
+
+<div class="sec2 row"><button id="del" class="sec">Ta bort spåret</button></div>
+</div>
+
+<div class="card add">
+<h2 style="margin:0">Lägg till ett spår</h2>
+<div class="row"><span class="file"><button class="pri" tabindex="-1">📁 Välj ljudfil</button><input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac,.wav" aria-label="Välj ljudfil"></span><span class="mute small">mp3, m4a eller wav från Filer-appen</span></div>
+<form class="row" id="ytf"><input type="url" id="yurl" placeholder="Klistra in en YouTube-länk" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Lägg till</button></form>
+<p class="err" id="aerr" hidden></p>
+</div>
+
+<div class="card"><h2>Dina spår</h2><ul class="lib" id="lib"></ul></div>
+
+<div class="card"><h2>Bra att veta</h2>
+<p><b>Ljudfiler</b> sparas i appen på telefonen och fungerar utan nät. Låtar från Apple Music eller Spotify är skyddade och går inte att lägga in, men mp3-filer från Filer-appen, iCloud Drive, mejl eller en lärare fungerar.</p>
+<p><b>YouTube</b> kräver nät. Första gången kan du behöva trycka på själva videon för att den ska starta. YouTube har färre tempon att välja mellan (oftast 25, 50, 75 och 100 %).</p>
+<p style="margin:0"><b>Spela med noterna:</b> på låtsidan kan du koppla ett spår till en låt, så följer noterna med medan spåret spelar.</p>
+</div>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id),esc=Tracks.esc,fmt=Tracks.fmt;
+let rec=null,P=null,M=null,raf=null,gapT=null;
+const metaKey=id=>'saxTrk-'+id;
+const loadMeta=id=>{let m={};try{m=JSON.parse(localStorage.getItem(metaKey(id)))||{}}catch(e){}return Object.assign({rate:1,a:null,b:null,loop:false,gap:0,ramp:false,parts:[]},m)};
+const saveMeta=()=>{if(rec)try{localStorage.setItem(metaKey(rec.id),JSON.stringify(M))}catch(e){}};
+
+/* ---------- bibliotek ---------- */
+async function lib(){
+ let all=[];try{all=await Tracks.tracks.all()}catch(e){$('lib').innerHTML='<li><span class="err">Telefonen tillåter inte lagring här. Pröva att öppna appen från hemskärmen.</span></li>';return}
+ $('lib').innerHTML=all.length?all.map(t=>`<li class="${rec&&rec.id===t.id?'on':''}"><span class="ic ${t.kind==='yt'?'yt':''}">${t.kind==='yt'?'▶':'♪'}</span><span><b>${esc(t.name)}</b><span>${t.kind==='yt'?'YouTube':'Ljudfil'+(t.dur?' · '+Math.floor(t.dur/60)+':'+String(Math.round(t.dur%60)).padStart(2,'0'):'')+(t.size?' · '+(t.size/1048576).toFixed(1).replace('.',',')+' MB':'')}</span></span><button data-id="${t.id}">${rec&&rec.id===t.id?'Öppen':'Öppna'}</button></li>`).join(''):'<li><span class="mute" style="grid-column:1/-1">Inga spår än. Lägg till en ljudfil eller en YouTube-länk ovan.</span></li>';
+}
+$('lib').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id,true)};
+const aerr=t=>{$('aerr').hidden=!t;$('aerr').textContent=t||''};
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;aerr('');
+ try{const r=await Tracks.addFile(f);await lib();open(r.id,true)}catch(e){aerr('Filen gick inte att spara: '+(e.message||e))}};
+$('ytf').onsubmit=async e=>{e.preventDefault();aerr('');try{const r=await Tracks.addYT($('yurl').value);$('yurl').value='';await lib();open(r.id,true)}catch(er){aerr(er.message)}};
+
+/* ---------- spelare ---------- */
+const perr=t=>{$('perr').hidden=!t;$('perr').textContent=t||''};
+async function open(id,scroll){
+ close();rec=await Tracks.tracks.get(id);if(!rec)return;M=loadMeta(id);
+ try{localStorage.setItem('saxTrkLast',id)}catch(e){}
+ $('pl').hidden=false;$('nm').textContent=rec.name;perr('');lib();
+ $('yt').hidden=rec.kind!=='yt';$('wf').hidden=rec.kind!=='file';
+ if(scroll)$('pl').scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  P=await Tracks.player(rec,$('yt'),{state:st,error:perr,title:async t=>{if(rec&&rec.name==='YouTube-video'){rec.name=t;$('nm').textContent=t;await Tracks.tracks.put(rec);lib()}}});
+ }catch(e){perr(e.message);return}
+ if(rec.kind==='file'){wave();Tracks.peaks(rec).then(()=>{wave();lib()}).catch(()=>{})}
+ rateUI();P.rate(M.rate);showRate();abUI();parts();
+ $('dur').textContent=fmt(P.dur());tick();
+}
+function close(){cancelAnimationFrame(raf);clearTimeout(gapT);gapT=null;if(P){P.destroy();P=null}rec=null;Sax.busy(false);$('play').textContent='▶'}
+function st(on){$('play').textContent=on?'❚❚':'▶';$('play').setAttribute('aria-label',on?'Pausa':'Spela');Sax.busy(on||!!gapT,'spar')}
+
+$('play').onclick=()=>{if(!P)return;clearTimeout(gapT);if(gapT){gapT=null;$('cnt').hidden=true;st(false);return}
+ if(P.playing())P.pause();else{const t=P.time();if(M.loop&&M.a!=null&&M.b!=null&&(t<M.a-.05||t>=M.b))P.seek(M.a);P.play()}};
+$('home').onclick=()=>{if(P)P.seek(M.a!=null?M.a:0)};
+$('back5').onclick=()=>{if(P)P.seek(P.time()-5)};
+$('fwd5').onclick=()=>{if(P)P.seek(Math.min(P.dur()-.1,P.time()+5))};
+
+/* vågform */
+function wave(){
+ const c=$('wf');if(c.hidden||!rec)return;const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;
+ if(!r.width)return;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+ const W=r.width,H=r.height,d=P?P.dur():0,cs=getComputedStyle(document.body),ink=cs.color,pk=rec.peaks;
+ g.clearRect(0,0,W,H);
+ if(d&&M.a!=null&&M.b!=null){g.fillStyle='rgba(217,165,54,.35)';g.fillRect(M.a/d*W,0,(M.b-M.a)/d*W,H)}
+ const pos=P&&d?P.time()/d:0;
+ if(pk){const n=pk.length,bw=W/n;for(let i=0;i<n;i++){const h=Math.max(1.5,pk[i]*(H-12));g.fillStyle=i/n<pos?'#d9a536':ink;g.globalAlpha=i/n<pos?1:.55;g.fillRect(i*bw,(H-h)/2,Math.max(1,bw-.6),h)}g.globalAlpha=1}
+ else{g.fillStyle=ink;g.globalAlpha=.3;g.fillRect(0,H/2-1,W,2);g.globalAlpha=1;g.fillStyle='#d9a536';g.fillRect(0,H/2-2,W*pos,4)}
+ if(d){g.fillStyle='#cf2f25';g.fillRect(pos*W-1,0,2,H);
+  g.font='700 12px Archivo,sans-serif';g.fillStyle=ink;[['A',M.a],['B',M.b]].forEach(([l,t])=>{if(t!=null){g.fillRect(t/d*W-1,0,2,H);g.fillText(l,t/d*W+3,13)}})}
+}
+let drag=false;const seekAt=e=>{if(!P)return;const r=$('wf').getBoundingClientRect();P.seek(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*P.dur());wave()};
+$('wf').addEventListener('pointerdown',e=>{drag=true;$('wf').setPointerCapture(e.pointerId);seekAt(e)});
+$('wf').addEventListener('pointermove',e=>{if(drag)seekAt(e)});
+$('wf').addEventListener('pointerup',()=>drag=false);
+addEventListener('resize',wave);
+
+/* uppspelning: tid, loop */
+let lastDraw=0;
+function tick(){
+ if(!P)return;const t=P.time(),now=performance.now();
+ if(M.loop&&M.a!=null&&M.b!=null&&M.b>M.a&&P.playing()&&t>=M.b)lap();
+ if(now-lastDraw>90){lastDraw=now;$('now').textContent=fmt(t);if(!$('dur').textContent||$('dur').textContent==='0:00,0')$('dur').textContent=fmt(P.dur());wave()}
+ raf=requestAnimationFrame(tick)}
+// en loop är klar: hoppa till A, eventuellt med paus och högre tempo
+function lap(){
+ if(M.ramp&&M.rate<1){M.rate=Math.min(1,Math.round((M.rate+.05)*100)/100);if(P.rates()){const rs=P.rates().filter(r=>r>=M.rate);M.rate=rs.length?rs[0]:1}P.rate(M.rate);showRate();saveMeta()}
+ if(+M.gap>0){P.pause();P.seek(M.a);let n=+M.gap;$('cnt').hidden=false;$('cnt').textContent=n;Sax.busy(true,'spar');
+  const step=()=>{n--;if(n<=0){gapT=null;$('cnt').hidden=true;P.play();return}$('cnt').textContent=n;gapT=setTimeout(step,1000)};gapT=setTimeout(step,1000)}
+ else P.seek(M.a)}
+
+/* tempo */
+function rateUI(){
+ const rs=P.rates(),opts=rs?rs.filter(r=>r>=.25&&r<=1.25):[.5,.6,.7,.75,.8,.85,.9,1];
+ $('rates').innerHTML=opts.map(r=>`<button data-r="${r}" aria-pressed="false">${Math.round(r*100)} %</button>`).join('');
+ $('rs').hidden=!!rs;$('rnote').textContent=rs?'YouTube behåller tonhöjden när du saktar ner.':'Tonhöjden ändras inte när du saktar ner. Dra reglaget för fler steg.';
+ if(rs&&!rs.includes(M.rate))M.rate=1}
+function showRate(){const r=M.rate;$('rv').textContent=Math.round(r*100)+' %';$('rs').value=Math.round(r*100);
+ document.querySelectorAll('#rates button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.r-r)<.001))}
+const setRate=r=>{M.rate=r;if(P)P.rate(r);showRate();saveMeta()};
+$('rates').onclick=e=>{const b=e.target.closest('[data-r]');if(b)setRate(+b.dataset.r)};
+$('rs').oninput=()=>setRate(+$('rs').value/100);
+
+/* A–B */
+function abUI(){$('av').textContent=M.a!=null?fmt(M.a):'–';$('bv').textContent=M.b!=null?fmt(M.b):'–';$('loop').checked=M.loop;$('gap').value=M.gap;$('ramp').checked=M.ramp;wave()}
+const fix=()=>{if(M.a!=null&&M.b!=null&&M.b<M.a){const x=M.a;M.a=M.b;M.b=x}saveMeta();abUI()};
+$('seta').onclick=()=>{if(!P)return;M.a=Math.round(P.time()*10)/10;fix()};
+$('setb').onclick=()=>{if(!P)return;M.b=Math.round(P.time()*10)/10;if(M.a==null)M.a=0;M.loop=true;fix()};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const k=b.dataset.n[0],d=b.dataset.n[1]==='+'?.1:-.1;if(M[k]==null)return;M[k]=Math.max(0,Math.round((M[k]+d)*10)/10);fix();if(P&&k==='a'&&!P.playing())P.seek(M.a)});
+$('clr').onclick=()=>{M.a=M.b=null;M.loop=false;fix()};
+$('loop').onchange=()=>{M.loop=$('loop').checked;saveMeta()};
+$('gap').onchange=()=>{M.gap=+$('gap').value;saveMeta()};
+$('ramp').onchange=()=>{M.ramp=$('ramp').checked;saveMeta()};
+function parts(){$('parts').innerHTML=M.parts.map((p,i)=>`<button data-p="${i}">${esc(p.n)} <span class="mute small">${fmt(p.a)}–${fmt(p.b)}</span><span class="x" data-x="${i}" aria-label="Ta bort">×</span></button>`).join('')}
+$('savep').onclick=()=>{if(M.a==null||M.b==null){perr('Sätt A och B först.');return}perr('');const n=prompt('Namn på partiet',`Parti ${M.parts.length+1}`);if(n===null)return;M.parts.push({n:n||`Parti ${M.parts.length+1}`,a:M.a,b:M.b});saveMeta();parts()};
+$('parts').onclick=e=>{const x=e.target.closest('[data-x]');if(x){M.parts.splice(+x.dataset.x,1);saveMeta();parts();return}
+ const b=e.target.closest('[data-p]');if(!b)return;const p=M.parts[+b.dataset.p];M.a=p.a;M.b=p.b;M.loop=true;fix();if(P)P.seek(M.a)};
+
+/* namn, ta bort */
+$('ren').onclick=async()=>{if(!rec)return;const n=prompt('Namn på spåret',rec.name);if(!n)return;rec.name=n.trim();$('nm').textContent=rec.name;await Tracks.tracks.put(rec);lib()};
+$('del').onclick=async()=>{if(!rec||!confirm(`Ta bort ”${rec.name}”?`))return;const id=rec.id;close();$('pl').hidden=true;await Tracks.tracks.del(id);try{localStorage.removeItem(metaKey(id))}catch(e){}lib()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&P&&P.kind==='yt'&&P.playing())P.pause()});
+
+lib().then(()=>{const q=new URLSearchParams(location.search).get('t');let last=q;if(!last)try{last=localStorage.getItem('saxTrkLast')}catch(e){}if(last)Tracks.tracks.get(last).then(r=>{if(r)open(r.id,!!q)})});
+}
+</script>
+</body>
+</html>

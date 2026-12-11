@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Saxofon">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="app.js"></script>
+<script src="grepp.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -85,7 +86,8 @@ button.pri{background:var(--ink);color:var(--bg)}
 .ans button.f svg{width:58px;height:auto;display:block}
 .ans button.r{background:var(--ok);border-color:var(--ok);color:#fff}
 .ans button.w{background:var(--hot);border-color:var(--hot);color:#fff}
-.fb{min-height:52px;margin-top:12px;font-weight:600}
+.fb{min-height:52px;margin-top:12px;font-weight:600;display:flex;gap:12px;align-items:flex-start}
+.fbg svg{width:48px;height:auto;display:block}
 .score{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px;color:var(--mute);margin-top:8px}
 .score b{color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums}
 .foot{font-size:14px;color:var(--mute)}
@@ -99,13 +101,13 @@ button.pri{background:var(--ink);color:var(--bg)}
 <header class="band top"><div class="in">
 <a class="back" href="./">← Meny</a>
 <h1>Läs noter på saxofon</h1>
-<p>Repetition av G-klaven, greppen för grundregistret, notvärden och pauser, och ett quiz att nöta med. Klicka på en not i notraden så ser du namnet och greppet.</p>
+<p>Repetition av G-klaven, greppen för hela registret, notvärden och pauser, och ett quiz att nöta med. Klicka på en not i notraden så ser du namnet och greppet.</p>
 <nav class="nav"><a href="#grepp">Greppschema</a><a href="#regler">Linjer och mellanrum</a><a href="#varden">Notvärden och pauser</a><a href="#quiz">Quiz</a></nav>
 </div></header>
 
 <section class="band" style="padding-top:20px"><div class="in hero">
 <div class="card">
-<div class="scroll"><div class="fig" id="hf"><svg id="hs" role="img" aria-label="Notrad från låga C till höga C"></svg></div></div>
+<div class="scroll"><div class="fig" id="hf"><svg id="hs" role="img" aria-label="Notrad från låga B till höga F"></svg></div></div>
 <div class="opts">
 <label><input type="checkbox" id="shownames" checked> Visa notnamn</label>
 <label>Klang som <select id="inst"><option value="-9">altsax</option><option value="-14">tenorsax</option><option value="-2">sopransax</option><option value="-21">barytonsax</option></select></label>
@@ -115,11 +117,11 @@ button.pri{background:var(--ink);color:var(--bg)}
 </div></section>
 
 <section class="band alt" id="grepp"><div class="in">
-<h2>Greppschema, grundregistret</h2>
-<p>Fyllda hål är nedtryckta. Vänster hand överst (pekfinger 1, långfinger 2, ringfinger 3), höger hand under (4, 5, 6). Den lilla ovalen till vänster är oktavklaffen under vänster tumme. Greppen är skrivna toner, så de är desamma på sopran-, alt-, tenor- och barytonsax.</p>
+<h2>Greppschema, hela registret</h2>
+<p>Fyllda hål är nedtryckta. Vänster hand överst (pekfinger 1, långfinger 2, ringfinger 3), höger hand under (4, 5, 6). Små klaffar lyser röda när de ska tryckas: ovalen till vänster är oktavklaffen under vänster tumme, de tre längst upp till höger är handflateklaffarna (D, E♭, F), till höger om vänster hand sitter lillfingerklaffarna (G♯, låga C♯, B och B♭), till vänster om höger hand sidoklaffarna (höga E, C och B♭) och längst ner höger lillfingers E♭ och låga C. Greppen är skrivna toner, så de är desamma på sopran-, alt-, tenor- och barytonsax.</p>
 <h3 style="margin-top:14px">Stamtoner</h3>
 <div class="grid" id="g1"></div>
-<h3 style="margin-top:20px">Vanliga förtecken</h3>
+<h3 style="margin-top:20px">Förtecken</h3>
 <div class="grid" id="g2"></div>
 </div></section>
 
@@ -166,35 +168,35 @@ button.pri{background:var(--ink);color:var(--bg)}
 </div>
 </div></section>
 
-<footer class="band alt"><div class="in foot">Greppen är standardgrepp för saxofon i grundregistret. Det finns alternativgrepp för flera toner, särskilt B♭ och F♯, som din lärare kanske föredrar.</div></footer>
+<footer class="band alt"><div class="in foot">Greppen är standardgrepp för saxofon från låga B♭ till höga F♯. Det finns alternativgrepp för flera toner, särskilt B♭, C och F♯, som din lärare kanske föredrar.</div></footer>
 
 <script>
 {
 const N=[
- {n:'C',p:-2,m:60,o:'låga C',f:'123|456',x:['lc']},
- {n:'D',p:-1,m:62,o:'nedre oktaven',f:'123|456'},
- {n:'E',p:0,m:64,o:'nedre oktaven',f:'123|45'},
- {n:'F',p:1,m:65,o:'nedre oktaven',f:'123|4'},
- {n:'G',p:2,m:67,o:'nedre oktaven',f:'123|'},
- {n:'A',p:3,m:69,o:'nedre oktaven',f:'12|'},
- {n:'B',p:4,m:71,o:'nedre oktaven',f:'1|'},
- {n:'C',p:5,m:72,o:'mitt-C',f:'2|'},
- {n:'D',p:6,m:74,o:'övre oktaven',f:'o123|456'},
- {n:'E',p:7,m:76,o:'övre oktaven',f:'o123|45'},
- {n:'F',p:8,m:77,o:'övre oktaven',f:'o123|4'},
- {n:'G',p:9,m:79,o:'övre oktaven',f:'o123|'},
- {n:'A',p:10,m:81,o:'övre oktaven',f:'o12|'},
- {n:'B',p:11,m:83,o:'övre oktaven',f:'o1|'},
- {n:'C',p:12,m:84,o:'höga C',f:'o2|'}
+ {n:'B',p:-3,m:59,o:'låga B'},
+ {n:'C',p:-2,m:60,o:'låga C'},
+ {n:'D',p:-1,m:62,o:'nedre oktaven'},
+ {n:'E',p:0,m:64,o:'nedre oktaven'},
+ {n:'F',p:1,m:65,o:'nedre oktaven'},
+ {n:'G',p:2,m:67,o:'nedre oktaven'},
+ {n:'A',p:3,m:69,o:'nedre oktaven'},
+ {n:'B',p:4,m:71,o:'nedre oktaven'},
+ {n:'C',p:5,m:72,o:'mitt-C'},
+ {n:'D',p:6,m:74,o:'övre oktaven'},
+ {n:'E',p:7,m:76,o:'övre oktaven'},
+ {n:'F',p:8,m:77,o:'övre oktaven'},
+ {n:'G',p:9,m:79,o:'övre oktaven'},
+ {n:'A',p:10,m:81,o:'övre oktaven'},
+ {n:'B',p:11,m:83,o:'övre oktaven'},
+ {n:'C',p:12,m:84,o:'höga C'},
+ {n:'D',p:13,m:86,o:'höga D, handflateklaff'},
+ {n:'E',p:14,m:88,o:'höga E, handflate- och sidoklaff'},
+ {n:'F',p:15,m:89,o:'höga F, högsta vanliga tonen'}
 ];
-N.forEach(n=>{if(!n.x)n.x=[]});
-const ACC=[
- {n:'F♯',e:'samma som G♭',p:1,m:66,f:'123|5',x:[],t:'Vänster hand och höger långfinger.'},
- {n:'G♯',e:'samma som A♭',p:2,m:68,f:'123|',x:['gs'],t:'G-grepp plus G♯-klaffen med vänster lillfinger.'},
- {n:'B♭',e:'samma som A♯',p:4,m:70,f:'1|',x:['bis'],t:'Bis-grepp: pekfingret täcker både B-klaffen och lilla bis-klaffen.'},
- {n:'C♯',e:'samma som D♭',p:5,m:73,f:'|',x:[],t:'Helt öppet, inga klaffar.'},
- {n:'E♭',e:'samma som D♯',p:-1,m:63,f:'123|456',x:['es'],t:'D-grepp plus E♭-klaffen med höger lillfinger.'}
-];
+N.forEach(n=>{n.t=Grepp.ALT[n.m]});
+// alla förtecken från låga B♭ till höga F♯, med greppen från grepp.js
+const EN={'C♯':'samma som D♭','E♭':'samma som D♯','F♯':'samma som G♭','G♯':'samma som A♭','B♭':'samma som A♯'};
+const ACC=[];for(let m=Grepp.low;m<=Grepp.high;m++){const nm=Grepp.name(m);if(nm.length>1)ACC.push({n:nm,e:EN[nm],m,o:m<62?'låga':m<74?'nedre oktaven':m<86?'övre oktaven':'höga',t:Grepp.ALT[m]})}
 const VALS=[
  {k:'w',n:'Helnot',b:'4 slag',v:4},{k:'hd',n:'Punkterad halvnot',b:'3 slag',v:3},{k:'h',n:'Halvnot',b:'2 slag',v:2},{k:'q',n:'Fjärdedelsnot',b:'1 slag',v:1},{k:'e',n:'Åttondelsnot',b:'½ slag',v:.5},{k:'s',n:'Sextondelsnot',b:'¼ slag',v:.25},
  {k:'rw',n:'Helpaus',b:'4 slag (eller hel takt). Hänger under fjärde linjen.',v:4},{k:'rh',n:'Halvpaus',b:'2 slag. Ligger på mittlinjen.',v:2},{k:'rq',n:'Fjärdedelspaus',b:'1 slag',v:1},{k:'re',n:'Åttondelspaus',b:'½ slag',v:.5}
@@ -237,26 +239,9 @@ function valSvg(k,x,y,s){
  else if(k==='re'){const t=y(6);g+=`<circle cx="${x-s*.3}" cy="${t}" r="${s*.24}" fill="${c}"/><path d="M${x-s*.3} ${t+s*.15} q ${s*.4} ${s*.2} ${s*.7} ${-s*.25} L ${x-s*.15} ${y(1)}" fill="none" stroke="${c}" stroke-width="${s*.14}" stroke-linecap="round"/>`}
  return g}
 
-/* fingering diagram */
-function dia(f,x,cls='dia'){
- const [L,R]=f.split('|'),oct=L.includes('o'),on=(h,d)=>h.includes(d);
- const k=(cx,cy,a)=>`<circle cx="${cx}" cy="${cy}" r="12" fill="${a?'var(--ink)':'none'}" stroke="var(--ink)" stroke-width="2.2"/>`;
- const r=(rx,ry,w,h,a,t)=>`<rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="5" fill="${a?'var(--hot)':'none'}" stroke="${a?'var(--hot)':'var(--mute)'}" stroke-width="2"/>`+(t?`<text x="${rx+w+4}" y="${ry+h-2}" font-size="12" fill="var(--mute)">${t}</text>`:'');
- let g=`<ellipse cx="14" cy="28" rx="8" ry="12" fill="${oct?'var(--hot)':'none'}" stroke="${oct?'var(--hot)':'var(--mute)'}" stroke-width="2"/>`;
- g+=k(46,28,on(L,'1'))+k(46,62,on(L,'2'))+k(46,96,on(L,'3'));
- g+=`<circle cx="46" cy="45" r="4.5" fill="${x.includes('bis')?'var(--hot)':'none'}" stroke="${x.includes('bis')?'var(--hot)':'var(--mute)'}" stroke-width="1.6"/>`;
- g+=r(64,98,10,16,x.includes('gs'));
- g+=`<line x1="26" x2="66" y1="124" y2="124" stroke="var(--mute)" stroke-width="2" stroke-dasharray="3 4"/>`;
- g+=k(46,148,on(R,'4'))+k(46,182,on(R,'5'))+k(46,216,on(R,'6'));
- g+=r(62,226,14,10,x.includes('es'))+r(62,240,14,10,x.includes('lc'));
- return `<svg class="${cls}" viewBox="0 0 84 256" role="img" aria-label="Grepp">${g}</svg>`}
-function words(f,x){
- const [L,R]=f.split('|'),a=[];
- if(L.includes('o'))a.push('oktavklaffen');
- const l=L.replace('o','').split('').join(' '),rr=R.split('').join(' ');
- if(l)a.push('vänster '+l);if(rr)a.push('höger '+rr);
- if(x.includes('bis'))a.push('bis-klaffen');if(x.includes('gs'))a.push('G♯-klaffen');if(x.includes('es'))a.push('E♭-klaffen');if(x.includes('lc'))a.push('låga C-klaffen (höger lillfinger)');
- return a.length?a.join(', '):'inga klaffar alls'}
+/* fingering diagram (grepp.js) */
+const dia=(m,cls='dia')=>Grepp.svg(Grepp.get(m),{cls});
+const words=m=>Grepp.words(Grepp.get(m));
 
 /* sound */
 let ac=null;
@@ -279,7 +264,7 @@ function drawHero(){
  s.innerHTML=g;
 }
 function panel(n,acc){
- $('panel').innerHTML=`<div class="sel pop">${dia(n.f,n.x)}<div><div class="big">${n.n}</div><div class="sub">${acc?n.e+' · ':''}${n.o||''}</div><p class="how"><b>Grepp:</b> ${words(n.f,n.x)}.</p>${n.t?`<p class="how">${n.t}</p>`:''}<button id="pl" class="pri">▶ Spela tonen</button></div></div>`;
+ $('panel').innerHTML=`<div class="sel pop">${dia(n.m)}<div><div class="big">${n.n}</div><div class="sub">${acc&&n.e?n.e+' · ':''}${n.o||''}</div><p class="how"><b>Grepp:</b> ${words(n.m)}.</p>${n.t?`<p class="how">${n.t}</p>`:''}<button id="pl" class="pri">▶ Spela tonen</button></div></div>`;
  $('pl').onclick=()=>play(n.m);
 }
 function choose(i,sound){cur=i;drawHero();panel(N[i]);mark();if(sound)play(N[i].m)}
@@ -288,8 +273,8 @@ $('shownames').onchange=drawHero;
 const heroRO=new ResizeObserver(drawHero);heroRO.observe($('hs'));
 
 /* chart grids */
-$('g1').innerHTML=N.map((n,i)=>`<button class="cell" data-g="${i}"><b>${n.n}</b><span>${n.o}</span>${dia(n.f,n.x)}</button>`).join('');
-$('g2').innerHTML=ACC.map((n,i)=>`<button class="cell" data-a="${i}"><b>${n.n}</b><span>${n.e}</span>${dia(n.f,n.x)}</button>`).join('');
+$('g1').innerHTML=N.map((n,i)=>`<button class="cell" data-g="${i}"><b>${n.n}</b><span>${n.o}</span>${dia(n.m)}</button>`).join('');
+$('g2').innerHTML=ACC.map((n,i)=>`<button class="cell" data-a="${i}"><b>${n.n}</b><span>${n.o}</span>${dia(n.m)}</button>`).join('');
 function mark(a){document.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on',a==null?c.dataset.g==cur:c.dataset.a==a))}
 $('g1').onclick=e=>{const c=e.target.closest('[data-g]');if(c){choose(+c.dataset.g,true);$('hf').scrollIntoView({behavior:'smooth',block:'center'})}};
 $('g2').onclick=e=>{const c=e.target.closest('[data-a]');if(!c)return;const a=ACC[+c.dataset.a];panel(a,true);mark(+c.dataset.a);play(a.m)};
@@ -316,17 +301,17 @@ function ask(){
  Q.done=false;$('fb').textContent='';let it;
  do{it=Q.mode==='val'?rnd(VALS):rnd(N)}while(it===Q.item);Q.item=it;
  if(Q.mode==='name'){$('qt').textContent='Vad heter noten?';$('ans').innerHTML=['C','D','E','F','G','A','B'].map(a=>`<button data-v="${a}">${a}</button>`).join('')}
- else if(Q.mode==='fing'){$('qt').textContent='Vilket grepp ger den här noten?';const fs=[it.f];while(fs.length<4){const f=rnd(N).f;if(!fs.includes(f))fs.push(f)}fs.sort(()=>Math.random()-.5);
-  $('ans').innerHTML=fs.map(f=>`<button class="f" data-v="${f}" aria-label="${words(f,N.find(n=>n.f===f).x)}">${dia(f,N.find(n=>n.f===f).x,'')}</button>`).join('')}
+ else if(Q.mode==='fing'){$('qt').textContent='Vilket grepp ger den här noten?';const fs=[it.m];while(fs.length<4){const f=rnd(N).m;if(!fs.includes(f))fs.push(f)}fs.sort(()=>Math.random()-.5);
+  $('ans').innerHTML=fs.map(f=>`<button class="f" data-v="${f}" aria-label="${words(f)}">${dia(f,'')}</button>`).join('')}
  else{$('qt').textContent='Hur många slag i 4/4-takt?';$('ans').innerHTML=[['4',4],['3',3],['2',2],['1',1],['½',.5],['¼',.25]].map(([l,v])=>`<button data-v="${v}">${l}</button>`).join('')}
  drawQ();
 }
 function answer(v){
  if(Q.done)return;Q.done=true;const it=Q.item;
- const ok=Q.mode==='name'?v===it.n:Q.mode==='fing'?v===it.f:+v===it.v;Q.ok=ok;
+ const ok=Q.mode==='name'?v===it.n:Q.mode==='fing'?+v===it.m:+v===it.v;Q.ok=ok;
  Q.tot++;if(ok){Q.sc++;Q.st++;if(Q.st>best){best=Q.st;try{localStorage.setItem('saxBest',best)}catch(e){}}}else Q.st=0;
- document.querySelectorAll('#ans button').forEach(b=>{const bv=b.dataset.v;const right=Q.mode==='name'?bv===it.n:Q.mode==='fing'?bv===it.f:+bv===it.v;if(right)b.classList.add('r');else if(bv===v)b.classList.add('w')});
- $('fb').textContent=(ok?'Rätt! ':'Inte riktigt. ')+(Q.mode==='val'?`${it.n}: ${it.b}`:`Det är ${it.n} (${it.o}). Grepp: ${words(it.f,it.x)}.`);
+ document.querySelectorAll('#ans button').forEach(b=>{const bv=b.dataset.v;const right=Q.mode==='name'?bv===it.n:Q.mode==='fing'?+bv===it.m:+bv===it.v;if(right)b.classList.add('r');else if(bv===v)b.classList.add('w')});
+ $('fb').innerHTML=(Q.mode==='val'?'':`<span class="fbg">${dia(it.m,'')}</span>`)+'<span>'+(ok?'Rätt! ':'Inte riktigt. ')+(Q.mode==='val'?`${it.n}: ${it.b}`:`Det är ${it.n} (${it.o}). Grepp: ${words(it.m)}.`)+'</span>';
  if(Q.mode!=='val')play(it.m);
  $('sc').textContent=Q.sc;$('tot').textContent=Q.tot;$('st').textContent=Q.st;$('bs').textContent=best;drawQ();
  if(ok)setTimeout(()=>{if(Q.done&&Q.item===it)ask()},1400);

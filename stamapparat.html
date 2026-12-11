@@ -11,12 +11,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Saxofon">
 <script src="app.js"></script>
+<script src="grepp.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tool.css">
 <style>
 .note{text-align:center;font-size:clamp(90px,30vw,150px);font-weight:800;line-height:1;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.nw{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.nw .dia{width:58px;height:auto;display:block}
+.nw #fg:empty{display:none}
 .note small{font-size:.32em;color:var(--mute);font-weight:600}
 .state{text-align:center;font-weight:800;font-size:20px;min-height:30px}
 .state.ok{color:var(--ok)}.state.lo,.state.hi{color:var(--hot)}
@@ -37,12 +41,12 @@
 <header class="band top"><div class="in">
 <a class="back" href="./">← Meny</a>
 <h1>Stämapparat</h1>
-<p>Spela en ton så visar appen vilken not det är och om du ligger för lågt eller för högt. Notnamnen är skrivna toner för din saxofon.</p>
+<p>Spela en ton så visar appen vilken not det är, greppet för den och om du ligger för lågt eller för högt. Notnamnen är skrivna toner för din saxofon. Vill du höra dig själv efteråt? Använd <a href="inspelning.html" style="color:#17140e;font-weight:600">Spela in</a>.</p>
 </div></header>
 
 <main class="band"><div class="in stack">
 <div class="card">
-<div class="note" id="nt">–</div>
+<div class="nw"><div class="note" id="nt">–</div><div id="fg" aria-live="off"></div></div>
 <div class="state" id="st">Tryck på Starta och spela en lång ton</div>
 <div class="meter" aria-hidden="true"><div class="scale"></div><div class="mid"></div><div class="nd" id="nd"></div></div>
 <div class="ticks"><span>−50</span><span>−25</span><span>0</span><span>+25</span><span>+50 cent</span></div>
@@ -103,6 +107,7 @@ function loop(){
   const mc=69+12*Math.log2(fs/a4()),m=Math.round(mc),cents=Math.round((mc-m)*100);
   const w=m-inst();
   $('nt').innerHTML=name(w)+`<small>${oct(w)}</small>`;
+  if($('fg').dataset.m!=String(w)){$('fg').dataset.m=w;$('fg').innerHTML=Grepp.get(w)?Grepp.svg(Grepp.get(w)):''}
   $('nd').style.left=(50+Math.max(-50,Math.min(50,cents)))+'%';
   const ok=Math.abs(cents)<=8;$('st').className='state '+(ok?'ok':cents<0?'lo':'hi');
   $('st').textContent=ok?'Stämmer ✓':cents<0?`För lågt, ${-cents} cent`:`För högt, ${cents} cent`;
