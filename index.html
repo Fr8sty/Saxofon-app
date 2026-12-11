@@ -51,7 +51,7 @@ div.item .ic{background:var(--tint);color:var(--mute)}
 <main class="band"><div class="in">
 <h2>Lär dig</h2>
 <div class="list">
-<a class="item" href="notlasning.html"><span class="ic">𝄞</span><span class="t"><b>Notläsning</b><span>Notnamn, grepp, notvärden och quiz</span></span><span class="arr">›</span></a>
+<a class="item" href="notlasning.html"><span class="ic">𝄞</span><span class="t"><b>Notläsning</b><span>Notnamn, greppschema, notvärden och quiz</span></span><span class="arr">›</span></a>
 </div>
 
 <h2>Låtar</h2>
@@ -68,16 +68,18 @@ div.item .ic{background:var(--tint);color:var(--mute)}
 
 <h2>Verktyg</h2>
 <div class="list">
+<a class="item" href="spar.html"><span class="ic">♫</span><span class="t"><b>Egna spår</b><span>Ljudfiler och YouTube · sakta ner och loopa</span></span><span class="arr">›</span></a>
+<a class="item" href="inspelning.html"><span class="ic">●</span><span class="t"><b>Spela in</b><span>Lyssna tillbaka och se om du drar falskt</span></span><span class="arr">›</span></a>
 <a class="item" href="metronom.html"><span class="ic">♩</span><span class="t"><b>Metronom</b><span>Taktart, tap tempo och tempotrappa</span></span><span class="arr">›</span></a>
 <a class="item" href="stamapparat.html"><span class="ic">♮</span><span class="t"><b>Stämapparat</b><span>Lyssnar via mikrofonen och visar tonen</span></span><span class="arr">›</span></a>
-<a class="item" href="framsteg.html"><span class="ic">★</span><span class="t"><b>Framsteg</b><span>Övningstid, dagsmål, streak och klarade låtar</span></span><span class="arr">›</span></a>
+<a class="item" href="framsteg.html"><span class="ic">★</span><span class="t"><b>Framsteg</b><span>Övningslogg, dagsmål, streak och påminnelser</span></span><span class="arr">›</span></a>
 </div>
 
 <p class="foot">Lägg appen på hemskärmen: öppna sidan i Safari, tryck på dela-knappen och välj ”Lägg till på hemskärmen”. Efter första öppningen fungerar den utan nät.</p>
 </div></main>
 <script>
 {const d=Sax.data(),m=Math.floor((d.days[Sax.day()]||0)/60),s=Sax.streak(d);
-document.getElementById('chip').textContent=`Idag ${m} av ${d.goal} min · ${s} ${s===1?'dag':'dagar'} i rad`}
+document.getElementById('chip').textContent=`Idag ${m} av ${d.goal} min · ${s} ${s===1?'dag':'dagar'} i rad`+(m===0&&s>0?' · öva idag så håller sviten':'')}
 </script>
 </body>
 </html>

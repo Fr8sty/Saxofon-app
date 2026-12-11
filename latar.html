@@ -46,7 +46,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-o
 .jump a{color:var(--bg);font-weight:600;white-space:nowrap;text-underline-offset:4px;padding:6px 0}
 html{scroll-padding-top:56px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.spot{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#1db954;color:#0b0b0b;font-weight:700;text-decoration:none}
+.spot{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;font-weight:700;text-decoration:none}
 .spot:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .sub{color:var(--mute);font-size:15px;margin-top:4px}
 .alt2{background:var(--tint)}
@@ -79,7 +79,7 @@ button.live{background:var(--hot)!important;border-color:var(--hot)!important;co
 .lvl{font-size:13px;font-weight:700;vertical-align:middle;background:var(--hot);color:#fff;border-radius:99px;padding:3px 9px;margin-left:6px;letter-spacing:0}
 .donec{display:inline-flex;gap:6px;align-items:center;font-weight:600;min-height:44px}
 .donec input{width:22px;height:22px;accent-color:var(--ink)}
-button.spot{background:#1db954;border-color:#1db954;color:#0b0b0b}
+button.spot{background:var(--brass);border-color:var(--brass);color:#17140e}
 .jump a{flex:none}
 </style>
 </head>
@@ -88,7 +88,7 @@ button.spot{background:#1db954;border-color:#1db954;color:#0b0b0b}
 <header class="band top"><div class="in">
 <a class="back" href="./">← Meny</a>
 <h1>Låtar för saxofon</h1>
-<p>Sju fria melodier, från lätt till svårare, med notnamn och greppet under varje not. Varje låt har sitt eget tempo inställt, och du kan dra ner det medan du övar. Börja med uppvärmningen, den tar ungefär fem minuter. Med Spotify-knappen kan du spela till inspelningen medan noterna följer med.</p>
+<p>Sju fria melodier, från lätt till svårare, med notnamn och greppet under varje not. Varje låt har sitt eget tempo inställt, och du kan dra ner det medan du övar. Börja med uppvärmningen, den tar ungefär fem minuter. Med <b>Spela med spår</b> väljer du en egen ljudfil eller YouTube-länk och spelar med, medan noterna följer med.</p>
 <div class="ctl">
 <button id="stop" class="sec">■ Stopp</button>
 <label>Klang som <select id="inst"><option value="-9">altsax</option><option value="-14">tenorsax</option><option value="-2">sopransax</option><option value="-21">barytonsax</option></select></label>
@@ -119,40 +119,40 @@ button.spot{background:#1db954;border-color:#1db954;color:#0b0b0b}
 </div></section>
 
 <main class="band" id="ode" style="padding-top:8px"><div class="in">
-<div class="exh"><h2 style="margin:0">Ode till glädjen</h2><div class="acts"><label class="donec"><input type="checkbox" data-done="ode"> Klarad</label><button class="spot" data-spot="ode" data-q="Ode to Joy Beethoven">Spotify</button><button data-play="ode">▶ Spela melodin</button></div></div>
+<div class="exh"><h2 style="margin:0">Ode till glädjen</h2><div class="acts"><label class="donec"><input type="checkbox" data-done="ode"> Klarad</label><button class="spot" data-track="ode">♫ Spela med spår</button><button data-play="ode">▶ Spela melodin</button></div></div>
 <p class="sub">Ludwig van Beethoven, ur nionde symfonin. Sex toner: låga D, G, A, B, C och höga D (med oktavklaffen).</p>
 <div class="score" data-score="ode"></div>
 <div class="key" style="margin-top:8px"><span>Varje uppspelning börjar med fyra inräkningsslag. Klicka på en not för att höra den.</span><span>Fyllt hål = tryck ner. Röd oval = oktavklaffen, som du bara behöver till höga D.</span></div>
 </div></main>
 
 <section class="band alt2" id="blinka"><div class="in">
-<div class="exh"><h2 style="margin:0">Blinka lilla stjärna</h2><div class="acts"><label class="donec"><input type="checkbox" data-done="blinka"> Klarad</label><button class="spot" data-spot="blinka" data-q="Blinka lilla stjärna">Spotify</button><button data-play="blinka">▶ Spela melodin</button></div></div>
+<div class="exh"><h2 style="margin:0">Blinka lilla stjärna</h2><div class="acts"><label class="donec"><input type="checkbox" data-done="blinka"> Klarad</label><button class="spot" data-track="blinka">♫ Spela med spår</button><button data-play="blinka">▶ Spela melodin</button></div></div>
 <p class="sub">Traditionell melodi. Bara fjärdedelar och halvnoter, med höga D och E (oktavklaffen) i början. Rad 2 är samma takt två gånger, och sista raden är som den första.</p>
 <div class="score" data-score="blinka"></div>
 </div></section>
 <section class="band" id="bjaller"><div class="in">
-<div class="exh"><h2 style="margin:0">Bjällerklang</h2><div class="acts"><label class="donec"><input type="checkbox" data-done="bjaller"> Klarad</label><button class="spot" data-spot="bjaller" data-q="Bjällerklang">Spotify</button><button data-play="bjaller">▶ Spela melodin</button></div></div>
+<div class="exh"><h2 style="margin:0">Bjällerklang</h2><div class="acts"><label class="donec"><input type="checkbox" data-done="bjaller"> Klarad</label><button class="spot" data-track="bjaller">♫ Spela med spår</button><button data-play="bjaller">▶ Spela melodin</button></div></div>
 <p class="sub">James Lord Pierpont, 1857 (Jingle Bells), refrängen. Mest B, med samma punkterade rytm som i Ode till glädjen: ”G. A” räknas ”ett-och-två och”.</p>
 <div class="score" data-score="bjaller"></div>
 </div></section>
 
 <section class="band alt2" id="jakob"><div class="in">
-<div class="exh"><h2 style="margin:0">Broder Jakob <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="jakob"> Klarad</label><button class="spot" data-spot="jakob" data-q="Broder Jakob">Spotify</button><button data-play="jakob">▶ Spela melodin</button></div></div>
+<div class="exh"><h2 style="margin:0">Broder Jakob <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="jakob"> Klarad</label><button class="spot" data-track="jakob">♫ Spela med spår</button><button data-play="jakob">▶ Spela melodin</button></div></div>
 <p class="sub">Traditionell kanon. Nytt här: fyra åttondelar i rad (”D-E-D-C”), räkna ”ett-och-två-och”. Sista raden går ner till låga D och tillbaka. Den går också att spela som kanon: nästa person börjar när du kommer till takt 3.</p>
 <div class="score" data-score="jakob"></div>
 </div></section>
 <section class="band" id="grace"><div class="in">
-<div class="exh"><h2 style="margin:0">Amazing Grace <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="grace"> Klarad</label><button class="spot" data-spot="grace" data-q="Amazing Grace saxophone">Spotify</button><button data-play="grace">▶ Spela melodin</button></div></div>
+<div class="exh"><h2 style="margin:0">Amazing Grace <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="grace"> Klarad</label><button class="spot" data-track="grace">♫ Spela med spår</button><button data-play="grace">▶ Spela melodin</button></div></div>
 <p class="sub">Traditionell psalm, John Newton 1779. Tretakt med upptakt: låten börjar på slag tre med låga D. Nytt är <b>punkterad halvnot</b> på slutet (tre slag) och låga E. Bind ihop tonerna mjukt och ta luft där texten andas.</p>
 <div class="score" data-score="grace"></div>
 </div></section>
 <section class="band alt2" id="saints"><div class="in">
-<div class="exh"><h2 style="margin:0">When the Saints <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="saints"> Klarad</label><button class="spot" data-spot="saints" data-q="When the Saints Go Marching In">Spotify</button><button data-play="saints">▶ Spela melodin</button></div></div>
+<div class="exh"><h2 style="margin:0">When the Saints <span class="lvl">Nivå 2</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="saints"> Klarad</label><button class="spot" data-track="saints">♫ Spela med spår</button><button data-play="saints">▶ Spela melodin</button></div></div>
 <p class="sub">Traditionell New Orleans-klassiker. Nytt: <b>pauser</b>. Varje fras börjar efter en fjärdedelspaus, så räkna ”ett” tyst och kom in på ”två”. Håll helnoterna i fyra fulla slag med stöd hela vägen.</p>
 <div class="score" data-score="saints"></div>
 </div></section>
 <section class="band" id="green"><div class="in">
-<div class="exh"><h2 style="margin:0">Greensleeves <span class="lvl">Nivå 3</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="green"> Klarad</label><button class="spot" data-spot="green" data-q="Greensleeves">Spotify</button><button data-play="green">▶ Spela melodin</button></div></div>
+<div class="exh"><h2 style="margin:0">Greensleeves <span class="lvl">Nivå 3</span></h2><div class="acts"><label class="donec"><input type="checkbox" data-done="green"> Klarad</label><button class="spot" data-track="green">♫ Spela med spår</button><button data-play="green">▶ Spela melodin</button></div></div>
 <p class="sub">Engelsk folkmelodi från 1500-talet, i a-moll. Svårast hittills: tretakt (räkna 1-2-3), en upptakt före första takten, höga F och förtecknen G♯ (G-greppet plus G♯-klaffen med vänster lillfinger, röd på bilden) och F♯ (höger långfinger).</p>
 <div class="score" data-score="green"></div>
 </div></section>
@@ -323,7 +323,8 @@ window.SONG={ALL,SONGS,T,F,mark,follow,stop,draw};
 if(document.fonts)document.fonts.ready.then(draw);
 }
 </script>
-<script src="spotify.js"></script>
+<script src="tracks.js"></script>
+<script src="medspel.js"></script>
 <script src="listen.js"></script>
 </body>
 </html>
